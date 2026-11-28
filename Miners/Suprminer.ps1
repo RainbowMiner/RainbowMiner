@@ -24,18 +24,20 @@ if ($IsLinux) {
 }
 
 # the miner runs on Turing and newer (sm_75+); ExcludeArch narrows single algorithms further
+# LinuxOnly: the Windows build drops the stratum connection while waiting for a job (os error 10060)
+# Quantus: the miner rejects the Kryptex job format ("unsupported Quantus job algorithm")
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "bc3hash";      Params = "-a sha3t";     ExtendInterval = 2} #BC3Hash/BC3
+    [PSCustomObject]@{MainAlgorithm = "bc3hash";      Params = "-a sha3t";     ExtendInterval = 2; LinuxOnly = $true} #BC3Hash/BC3
     [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
     [PSCustomObject]@{MainAlgorithm = "gapsearch";    Params = "-a gap";       ExtendInterval = 2} #GapSearch/GAP
-    [PSCustomObject]@{MainAlgorithm = "groestl";      Params = "-a groestl";   ExtendInterval = 2} #Groestl/GRS
+    [PSCustomObject]@{MainAlgorithm = "groestl";      Params = "-a groestl";   ExtendInterval = 2; LinuxOnly = $true} #Groestl/GRS
     [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
-    [PSCustomObject]@{MainAlgorithm = "neoscrypt";    Params = "-a neoscrypt"; ExtendInterval = 2} #NeoScrypt/PXC
+    [PSCustomObject]@{MainAlgorithm = "neoscrypt";    Params = "-a neoscrypt"; ExtendInterval = 2; LinuxOnly = $true} #NeoScrypt/PXC
     [PSCustomObject]@{MainAlgorithm = "pearlhash";    Params = "-a pearl";     ExtendInterval = 2; ExcludePoolName = "^Pearlhash"} #PearlHash/PRL
     [PSCustomObject]@{MainAlgorithm = "poseidon2b";   Params = "-a noid";      ExtendInterval = 2; ExcludeArch = @("Turing")} #Poseidon2b/NOID+TAPE, Ampere and newer
-    [PSCustomObject]@{MainAlgorithm = "qhash";        Params = "-a qhash";     ExtendInterval = 2} #Qhash/QTC
-    [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2} #Quantus/QUAN
-    [PSCustomObject]@{MainAlgorithm = "qubit";        Params = "-a qubit";     ExtendInterval = 2} #Qubit/DGB
+    [PSCustomObject]@{MainAlgorithm = "qhash";        Params = "-a qhash";     ExtendInterval = 2; LinuxOnly = $true} #Qhash/QTC
+    [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2; ExcludePoolName = "^Kryptex"} #Quantus/QUAN
+    [PSCustomObject]@{MainAlgorithm = "qubit";        Params = "-a qubit";     ExtendInterval = 2; LinuxOnly = $true} #Qubit/DGB
     [PSCustomObject]@{MainAlgorithm = "sha256mem";    Params = "-a sha256mem"; ExtendInterval = 2} #SHA256mem/FAIR
     [PSCustomObject]@{MainAlgorithm = "smw";          Params = "-a svy";       ExtendInterval = 2; ExcludeArch = @("Turing")} #SMW/SVY, Ampere and newer
 )
@@ -47,6 +49,7 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     SuffixMode = "Keys"
     FirstPerCmd = $true
     UseExcludePool = $true
+    CmdFilter = $true
     ArchNotIn = @("Pascal","Volta")
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
