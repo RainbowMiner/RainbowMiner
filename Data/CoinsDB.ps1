@@ -776,6 +776,7 @@
     "SUN" = [PSCustomObject]@{Algo = "NeoScrypt"; Name = "Suncoin"; Symbol = "SUN"}
     "SUSU" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Susucoin"; Symbol = "SUSU"}
     "SVX" = [PSCustomObject]@{Algo = "kHeavyHash"; Name = "Slyvex"; Symbol = "SVX"}
+    "SVY" = [PSCustomObject]@{Algo = "SMW"; Name = "Solvyren"; Symbol = "SVY"}
     "SWAMP" = [PSCustomObject]@{Algo = "Yespower"; Name = "SwampCoin"; Symbol = "SWAMP"}
     "SXC" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Sexcoin"; Symbol = "SXC"}
     "SYS" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Syscoin"; Symbol = "SYS"}
