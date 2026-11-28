@@ -10,70 +10,51 @@ if (-not $IsWindows -and -not $IsLinux) {return}
 if ($IsLinux -and ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUInfo.Features.ARM)) {return} # No ARM binaries available
 if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return} # No NVIDIA present in system
 
-$ManualUri = "https://github.com/ocminer/suprminer-releases"
+$ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
-$DevFee = 1.0
-$Version = "2.3.1"
+$DevFee = 0.0
+$Version = "1.9.63"
 
 if ($IsLinux) {
-    $Path = ".\Bin\NVIDIA-Suprminer\suprminer"
-    $UriCuda = @(
-        [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.3.1-suprminer/suprminer-cuda-11-3.tar.gz"
-            Cuda = "11.3"
-        },
-        [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.3.1-suprminer/suprminer-cuda-11-2.tar.gz"
-            Cuda = "11.2"
-        },
-        [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.3.1-suprminer/suprminer-cuda-9.1.tar.gz"
-            Cuda = "9.1"
-        }
-    )
+    $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.63-suprminer/suprminer-1.9.63-linux-x86_64.tar.gz"
 } else {
-    $Path = ".\Bin\NVIDIA-Suprminer\suprminer.exe"
-    $UriCuda = @(
-        [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.3.1-suprminer/suprminer-winx86_64_cuda11_1_v2.7z"
-            Cuda = "11.1"
-        }
-    )
+    $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune.exe"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.63-suprminer/suprminer-neptune-1.9.63-windows-x86_64.zip"
 }
 
+# the miner runs on Turing and newer (sm_75+); ExcludeArch narrows single algorithms further
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "heavyhash"; MinMemGB = 2; Params = "-a obtc"; ExtendInterval = 2} #HeavyHash/OBTC
+    [PSCustomObject]@{MainAlgorithm = "bc3hash";      Params = "-a sha3t";     ExtendInterval = 2} #BC3Hash/BC3
+    [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
+    [PSCustomObject]@{MainAlgorithm = "gapsearch";    Params = "-a gap";       ExtendInterval = 2} #GapSearch/GAP
+    [PSCustomObject]@{MainAlgorithm = "groestl";      Params = "-a groestl";   ExtendInterval = 2} #Groestl/GRS
+    [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
+    [PSCustomObject]@{MainAlgorithm = "neoscrypt";    Params = "-a neoscrypt"; ExtendInterval = 2} #NeoScrypt/PXC
+    [PSCustomObject]@{MainAlgorithm = "pearlhash";    Params = "-a pearl";     ExtendInterval = 2; ExcludePoolName = "^Pearlhash"} #PearlHash/PRL
+    [PSCustomObject]@{MainAlgorithm = "poseidon2b";   Params = "-a noid";      ExtendInterval = 2; ExcludeArch = @("Turing")} #Poseidon2b/NOID+TAPE, Ampere and newer
+    [PSCustomObject]@{MainAlgorithm = "qhash";        Params = "-a qhash";     ExtendInterval = 2} #Qhash/QTC
+    [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2} #Quantus/QUAN
+    [PSCustomObject]@{MainAlgorithm = "qubit";        Params = "-a qubit";     ExtendInterval = 2} #Qubit/DGB
+    [PSCustomObject]@{MainAlgorithm = "sha256mem";    Params = "-a sha256mem"; ExtendInterval = 2} #SHA256mem/FAIR
+    [PSCustomObject]@{MainAlgorithm = "smw";          Params = "-a svy";       ExtendInterval = 2; ExcludeArch = @("Turing")} #SMW/SVY, Ampere and newer
 )
 
 # $Name = Get-Item $MyInvocation.MyCommand.Path | Select-Object -ExpandProperty BaseName
-
-if (-not $InfoOnly) {
-$Cuda = $null
-for($i=0;$i -lt $UriCuda.Count -and -not $Cuda;$i++) {
-    if (Confirm-Cuda -ActualVersion $Session.Config.CUDAVersion -RequiredVersion $UriCuda[$i].Cuda -Warning $(if ($i -lt $UriCuda.Count-1) {""}else{$Name})) {
-        $Uri  = $UriCuda[$i].Uri
-        $Cuda = $UriCuda[$i].Cuda
-        if ($UriCuda[$i].Version -ne $null) {$Version = $UriCuda[$i].Version}
-    }
-}
-
-if (-not $Cuda) {return}
-}
 
 Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Vendor = "NVIDIA"
     SuffixMode = "Keys"
     FirstPerCmd = $true
     UseExcludePool = $true
-    WinOrSingleDev = $true
-    DevFeeZero = $true
+    ArchNotIn = @("Pascal","Volta")
     MiningPriority = 2
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
-    Uri = $Uri; UriCuda = $UriCuda
+    Uri = $Uri
     Commands = $Commands
-    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $($Pools.$Algorithm_Norm.Protocol)://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) -R 1 -q $($_.Params)" }
+    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu $($_.Params)" }
     PreKey = {
-        $MinMemGB = $_.MinMemGB
-        $Miner_Device = $Miner_Device_All | Where-Object {Test-VRAM $_ $MinMemGB}
+        $ExcludeArch = $_.ExcludeArch
+        $Miner_Device = $Miner_Device_All | Where-Object {$_.OpenCL.Architecture -notin @("Pascal","Volta") -and (-not $ExcludeArch -or $_.OpenCL.Architecture -notin $ExcludeArch)}
     }
 }
