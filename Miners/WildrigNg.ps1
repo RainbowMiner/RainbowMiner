@@ -31,7 +31,7 @@ if ($IsLinux) {
 # successor of wildrig-multi: NVIDIA Pascal+, AMD GCN4+ (GCN2/3 for kawpow and progpowz only),
 # Intel Arc. Fees as printed by --help
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "autolykos2";  DAG = $true; MinMemGb = 2; Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 0.00; ExcludeAmdCapability = "GCN[123]"} #Autolykos2/ERG
+    [PSCustomObject]@{MainAlgorithm = "autolykos2";  DAG = $true; MinMemGb = 2; DagScale = 1.033; DagAddGb = 0.7; Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 0.00; ExcludeAmdCapability = "GCN[123]"} #Autolykos2/ERG
     [PSCustomObject]@{MainAlgorithm = "kawpow";      DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludePoolName = "unMineable"} #KawPOW
     [PSCustomObject]@{MainAlgorithm = "kawpow2g";    DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludePoolName = "unMineable"; Algorithm = "kawpow"} #KawPOW
     [PSCustomObject]@{MainAlgorithm = "kawpow3g";    DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludePoolName = "unMineable"; Algorithm = "kawpow"} #KawPOW
@@ -104,6 +104,8 @@ foreach ($Miner_Vendor in @("AMD","INTEL","NVIDIA")) {
                 $Worker = ""
 
                 $MinMemGB = if ($_.DAG) {if ($Pools.$Algorithm_Norm.DagSizeMax) {$Pools.$Algorithm_Norm.DagSizeMax} else {Get-EthDAGSize -CoinSymbol $Pools.$Algorithm_Norm.CoinSymbol -Algorithm $Algorithm_Norm_0 -Minimum $_.MinMemGb}} else {$_.MinMemGb}
+                # a miner may need more than the listed dataset size: a larger element size (DagScale) plus its own buffers (DagAddGb)
+                if ($_.DAG -and $_.DagScale) {$MinMemGB = $MinMemGB * $_.DagScale + $_.DagAddGb}
                 $Miner_Device = $Device | Where-Object {Test-VRAM $_ $MinMemGB}
                 if ($Miner_Vendor -eq "AMD" -and $_.AmdCompute) {
                     $AmdCompute = $_.AmdCompute
