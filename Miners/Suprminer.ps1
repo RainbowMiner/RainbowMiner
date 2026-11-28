@@ -48,7 +48,6 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     FirstPerCmd = $true
     UseExcludePool = $true
     ArchNotIn = @("Pascal","Volta")
-    MiningPriority = 2
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
     Commands = $Commands
