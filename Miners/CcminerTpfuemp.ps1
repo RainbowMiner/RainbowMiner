@@ -14,14 +14,14 @@ $ManualUri = "https://github.com/tpfuemp/ccminer-tpfuemp/releases"
 $Port = "147{0:d2}"
 $DevFee = 0.0
 $Cuda = "11.8"
-$Version = "2026.11.1"
+$Version = "2026.11.2"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-CcminerTpfuemp\ccminer"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2026.11.1-ccminertpfuemp/ccminer-tpfuemp-2026.11.1-linux-x64.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2026.11.2-ccminertpfuemp/ccminer-tpfuemp-2026.11.2-linux-x64.tar.gz"
 } else {
     $Path = ".\Bin\NVIDIA-CcminerTpfuemp\ccminer.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2026.11.1-ccminertpfuemp/ccminer-tpfuemp-2026.11.1-windows-x64.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2026.11.2-ccminertpfuemp/ccminer-tpfuemp-2026.11.2-windows-x64.zip"
 }
 
 $Commands = [PSCustomObject[]]@(
@@ -36,11 +36,13 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "evohash"; Params = "-a evohash"; ExtendInterval = 2} #Evohash/EVOAI
     [PSCustomObject]@{MainAlgorithm = "flex"; Params = "-a flex"; ExtendInterval = 3; FaultTolerance = 8} #Flex/KCN
     [PSCustomObject]@{MainAlgorithm = "homescrypt"; Params = "-a homescrypt"; ExtendInterval = 2} #HomeScrypt/LMT
+    [PSCustomObject]@{MainAlgorithm = "hoohash"; Params = "-a hoosat"; ExtendInterval = 2} #Hoohash/HTN
     [PSCustomObject]@{MainAlgorithm = "hoohashpepew"; Params = "-a hoohash"; ExtendInterval = 2} #HoohashPepeW/PEPEW
     [PSCustomObject]@{MainAlgorithm = "lyra2v2"; Params = "-a lyra2v2"; ExtendInterval = 2} #Lyra2RE2/ABS
     [PSCustomObject]@{MainAlgorithm = "lyra2z330"; Params = "-a lyra2z330"; ExtendInterval = 2} #Lyra2z330/GXX
     [PSCustomObject]@{MainAlgorithm = "mike"; Params = "-a mike"; ExtendInterval = 3; FaultTolerance = 8} #Mike/VKAX
     [PSCustomObject]@{MainAlgorithm = "minotaurx"; Params = "-a minotaurx"; ExtendInterval = 2} #MinotaurX/AVN
+    [PSCustomObject]@{MainAlgorithm = "nebhash"; Params = "-a nebhash"; ExtendInterval = 3; ExcludePoolName = "SuprNova"} #NebHash/NEB (neb-pool/1 stratum only, SuprNova answers in classic stratum form)
     [PSCustomObject]@{MainAlgorithm = "neoscryptxaya"; Params = "-a neoscrypt-xaya"; ExtendInterval = 2} #NeoScryptXaya/CHI
     [PSCustomObject]@{MainAlgorithm = "odocrypt"; Params = "-a odocrypt"; ExtendInterval = 2} #Odocrypt/DGB
     [PSCustomObject]@{MainAlgorithm = "pearlhash"; Params = "-a pearlhash"; ExtendInterval = 2; ExcludePoolName = "^Pearlhash"} #PearlHash/PRL
@@ -53,6 +55,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "whirlpoolx2"; Params = "-a whirlpoolx2"; ExtendInterval = 2} #WhirlpoolX2/CAP
     [PSCustomObject]@{MainAlgorithm = "x16rt"; Params = "-a x16rt"; ExtendInterval = 2} #X16rt/GIN
     [PSCustomObject]@{MainAlgorithm = "x25x"; Params = "-a x25x"; ExtendInterval = 2} #X25x/SIN
+    [PSCustomObject]@{MainAlgorithm = "xhash"; MinMemGb = 3; Params = "-a xhash"; ExtendInterval = 2} #Xhash/LAX
     [PSCustomObject]@{MainAlgorithm = "yescrypt"; Params = "-a yescrypt"; ExtendInterval = 2} #Yescrypt/BSTY
     [PSCustomObject]@{MainAlgorithm = "yescryptr8"; Params = "-a yescryptr8"; ExtendInterval = 2} #YescryptR8/ZNY
     [PSCustomObject]@{MainAlgorithm = "yescryptr16"; Params = "-a yescryptr16"; ExtendInterval = 2} #YescryptR16/GOLD
@@ -75,15 +78,28 @@ $Commands = [PSCustomObject[]]@(
 
 if (-not $InfoOnly) {
     if (-not (Confirm-Cuda -ActualVersion $Session.Config.CUDAVersion -RequiredVersion $Cuda -Warning $Name)) {return}
+    # nebhash needs the consensus-pinned NEB dataset file, the miner does not download it itself
+    $NebDatasetFile = Join-Path $Session.MainPath "Bin\Common\neb-datasets-1.0.1.bin"
 }
 
 Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Vendor = "NVIDIA"
-    SuffixMode = "ListGPU"
+    SuffixMode = "Keys"
     CheckSSL = $true
+    PerEntryVRAM = $true
+    FirstPerCmd = $true
+    UseExcludePool = $true
     DevFeeZero = $true
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
+    Vars = @{ NebDatasetFile = $NebDatasetFile }
     Commands = $Commands
-    MakeArgs = { "-R 1 -b `$mport -d $($DeviceIDsAll) -q -o $($Pools.$Algorithm_Norm.Protocol)://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) $($_.Params) --cuda-schedule 4" }
+    MakeArgs = { "-R 1 -b `$mport -d $($DeviceIDsAll) -q -o $($Pools.$Algorithm_Norm.Protocol)://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) $($_.Params)$($NebParams) --cuda-schedule 4" }
+    PreKey = {
+        $IsNebHash  = $Algorithm_Norm_0 -eq "NebHash"
+        $NebParams  = if ($IsNebHash) {" --neb-dataset `"$NebDatasetFile`""} else {$null}
+        $PrereqPath = if ($IsNebHash) {$NebDatasetFile} else {$null}
+        $PrereqURI  = "$(if ($IsNebHash) {"https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.1-nebdatasets/neb-datasets-1.0.1.bin"})"
+        $PrereqMsg  = "$(if ($IsNebHash) {"Downloading neb-datasets-1.0.1.bin (16MB) in the background, please wait!"})"
+    }
 }
