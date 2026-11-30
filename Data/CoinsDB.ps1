@@ -602,7 +602,7 @@
     "NOVD" = [PSCustomObject]@{Algo = "SHA256dt"; Name = "Novo"; Symbol = "NOVD"}
     "NOVO" = [PSCustomObject]@{Algo = "SHA256dt"; Name = "Novo"; Symbol = "NOVO"}
     "NOX" = [PSCustomObject]@{Algo = "RandomX"; Name = "NoxCoin"; Symbol = "NOX"}
-    "NPT" = [PSCustomObject]@{Algo = "Tip5"; Name = "NeptuneCash"; Symbol = "NPT"}
+    "NPT" = [PSCustomObject]@{Algo = "Tip5Npt"; Name = "NeptuneCash"; Symbol = "NPT"}
     "NSD" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Nasda"; Symbol = "NSD"}
     "NTL" = [PSCustomObject]@{Algo = "KarlsenHash"; Name = "Nautilus"; Symbol = "NTL"}
     "NUKO" = [PSCustomObject]@{Algo = "Ethash"; Name = "Nekonium"; Symbol = "NUKO"}
@@ -909,7 +909,7 @@
     "XMY-yescrypt" = [PSCustomObject]@{Algo = "Yescrypt"; Name = "Myriad"; Symbol = "XMY"; Multi = $true}
     "XNA" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Neurai"; Symbol = "XNA"}
     "XNC" = [PSCustomObject]@{Algo = "X11"; Name = "Xenios"; Symbol = "XNC"}
-    "XNT" = [PSCustomObject]@{Algo = "Tip5"; Name = "NeptunePrivacy"; Symbol = "XNT"}
+    "XNT" = [PSCustomObject]@{Algo = "Tip5Xnt"; Name = "NeptunePrivacy"; Symbol = "XNT"}
     "XOL" = [PSCustomObject]@{Algo = "RandomX"; Name = "Xolentum"; Symbol = "XOL"}
     "XPL" = [PSCustomObject]@{Algo = "Ethash"; Name = "PowLayer"; Symbol = "XPL"}
     "XPP" = [PSCustomObject]@{Algo = "CryptoNightFast"; Name = "PrivatePay"; Symbol = "XPP"}
