@@ -6943,6 +6943,23 @@ function Update-ActiveMiners {
     $MinersFailed  = 0
     $ExclusiveMinersFailed = 0
     $Miner = $null
+
+    # An "Apply OC" request is read and reset once per pass, so it reaches every running miner and
+    # does not depend on OCResetInterval
+    $ApplyOC = [bool]$API.ApplyOC
+    if ($ApplyOC) {
+        $API.ApplyOC = $false
+        # profiles that were edited after the round started would otherwise be read at the next round start only
+        if ($Session.Config.EnableOCprofiles -and -not $Session.IsDonationRun -and (Test-Config "OCProfiles" -LastWriteTime)) {
+            Write-Log "Updating ocprofiles config data"
+            $AllOCProfiles = Get-ConfigContent "OCProfiles" -UpdateLastWriteTime
+            if (Test-Config "OCProfiles" -Health) {
+                $Session.Config | Add-Member OCProfiles $AllOCProfiles -Force
+            }
+            $AllOCProfiles = $null
+        }
+    }
+
     foreach ($Miner in $Global:ActiveMiners) {
         if ($Miner.Best) {
             $Miner_Status = $Miner.GetStatus()
@@ -6960,7 +6977,7 @@ function Update-ActiveMiners {
             }
 
             Switch ("$($Miner_Status)") {
-                "Running"       {if ($Session.Config.EnableOCprofiles -and ($Miner.DeviceName -notlike "CPU*") -and ($Session.Config.OCResetInterval -gt 0) -and ($Miner.GetLastSetOCTime() -lt (Get-Date).AddSeconds(-$Session.Config.OCResetInterval).ToUniversalTime() -or $API.ApplyOC)) {$Miner.SetOCprofile($Session.Config,500);if ($IsLinux) {Invoke-OCDaemon -Miner $Miner | Write-OCResult -Name "OC $($Miner.Name)"};$API.ApplyOC=$false};$MinersUpdated++;Break}
+                "Running"       {if ($Session.Config.EnableOCprofiles -and ($Miner.DeviceName -notlike "CPU*") -and ($ApplyOC -or ($Session.Config.OCResetInterval -gt 0 -and $Miner.GetLastSetOCTime() -lt (Get-Date).AddSeconds(-$Session.Config.OCResetInterval).ToUniversalTime()))) {$Miner.SetOCprofile($Session.Config,500);if ($IsLinux) {Invoke-OCDaemon -Miner $Miner | Write-OCResult -Name "OC $($Miner.Name)"}};$MinersUpdated++;Break}
                 "RunningFailed" {$Miner.ResetMinerData();$MinersFailed++;if ($Miner.IsExclusiveMiner) {$ExclusiveMinersFailed++};Break}
             }
         }
