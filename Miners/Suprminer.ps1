@@ -13,19 +13,20 @@ if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return}
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.64"
+$Version = "1.9.66"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.64-suprminer/suprminer-1.9.64-linux-x86_64.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.66-suprminer/suprminer-1.9.66-linux-x86_64.tar.gz"
 } else {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.64-suprminer/suprminer-neptune-1.9.64-windows-x86_64.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.66-suprminer/suprminer-neptune-1.9.66-windows-x86_64.zip"
 }
 
 # the miner runs on Turing and newer (sm_75+); ExcludeArch narrows single algorithms further
 # LinuxOnly: the Windows build drops the stratum connection while waiting for a job (os error 10060)
 # Quantus: SuprNova only, the miner rejects the job format of other pools ("unsupported Quantus job algorithm")
+# MinMemGb is checked against usable VRAM (a 12 GB card counts as ~10.4 GB on Windows), XNT needs a 12 GB+ card
 $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "bc3hash";      Params = "-a sha3t";     ExtendInterval = 2; LinuxOnly = $true} #BC3Hash/BC3
     [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
@@ -40,6 +41,8 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "qubit";        Params = "-a qubit";     ExtendInterval = 2; LinuxOnly = $true} #Qubit/DGB
     [PSCustomObject]@{MainAlgorithm = "sha256mem";    Params = "-a sha256mem"; ExtendInterval = 2} #SHA256mem/FAIR
     [PSCustomObject]@{MainAlgorithm = "smw";          Params = "-a svy";       ExtendInterval = 2; ExcludeArch = @("Turing")} #SMW/SVY, Ampere and newer
+    [PSCustomObject]@{MainAlgorithm = "tip5npt";      Params = "-a npt";       ExtendInterval = 2; ExcludeArch = @("Turing")} #Tip5Npt/NPT, Ampere and newer
+    [PSCustomObject]@{MainAlgorithm = "tip5xnt";      Params = "-a xnt";       ExtendInterval = 2; ExcludeArch = @("Turing"); MinMemGb = 10} #Tip5Xnt/XNT, Ampere and newer, 12 GB+ cards
 )
 
 # $Name = Get-Item $MyInvocation.MyCommand.Path | Select-Object -ExpandProperty BaseName
@@ -56,7 +59,8 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Commands = $Commands
     MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu $($_.Params)" }
     PreKey = {
-        $ExcludeArch = $_.ExcludeArch
-        $Miner_Device = $Miner_Device_All | Where-Object {$_.OpenCL.Architecture -notin @("Pascal","Volta") -and (-not $ExcludeArch -or $_.OpenCL.Architecture -notin $ExcludeArch)}
+        $ExcludeArch  = $_.ExcludeArch
+        $CmdMinMemGb  = $_.MinMemGb
+        $Miner_Device = $Miner_Device_All | Where-Object {$_.OpenCL.Architecture -notin @("Pascal","Volta") -and (-not $ExcludeArch -or $_.OpenCL.Architecture -notin $ExcludeArch) -and (-not $CmdMinMemGb -or (Test-VRAM $_ $CmdMinMemGb))}
     }
 }
