@@ -57,7 +57,7 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "LPEPE"  ; port = @(3633,3634)                                   ; regions = @("eu","asia")}
     [PSCustomObject]@{symbol = "NEB"    ; port = @(7801,7804)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "NOID"   ; port = @(3337)                                        ; regions = @("eu","us-east")}
-    [PSCustomObject]@{symbol = "NPT"    ; port = @([PSCustomObject]@{CPU=@(3832);GPU=@(3833)})  ; regions = @("eu")}
+    [PSCustomObject]@{symbol = "NPT"    ; port = @(6453,6456)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "PXC"    ; port = @(2026,2027)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "QTC"    ; port = @(5555,5557)                                   ; regions = @("eu","us-east","asia")}
     [PSCustomObject]@{symbol = "QUAN"   ; port = @(7072,7074)                                   ; regions = @("eu")}
@@ -72,7 +72,7 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "VELA"   ; port = @(7601,7604)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "VTC"    ; port = @(1777,1780)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "XEL"    ; port = @(3333)                                        ; regions = @("eu","us-east","asia")}
-    [PSCustomObject]@{symbol = "XNT"    ; port = @([PSCustomObject]@{CPU=@(3832);GPU=@(3833)})  ; regions = @("eu")}
+    [PSCustomObject]@{symbol = "XNT"    ; port = @(6471,6476)                                   ; regions = @("eu")}
 	[PSCustomObject]@{symbol = "ZEC"    ; port = @(3732)                                        ; regions = @("eu")}
     [PSCustomObject]@{symbol = "XMR"    ; port = @(6665,6666)                                   ; regions = @("eu","us-east")}
 )
