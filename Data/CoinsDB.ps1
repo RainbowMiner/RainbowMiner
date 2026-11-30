@@ -53,6 +53,7 @@
     "ATOMI" = [PSCustomObject]@{Algo = "EquihashR25x5x3"; Name = "Atomi"; Symbol = "ATOMI"}
     "AURA" = [PSCustomObject]@{Algo = "Ethash"; Name = "Aura"; Symbol = "AURA"}
     "AUR-MyriadGroestl" = [PSCustomObject]@{Algo = "MyriadGroestl"; Name = "Aurora"; Symbol = "AUR"; Multi = $true}
+    "AURQ" = [PSCustomObject]@{Algo = "Aqm64"; Name = "Auronq"; Symbol = "AURQ"}
     "AUR-Qubit" = [PSCustomObject]@{Algo = "Qubit"; Name = "Aurora"; Symbol = "AUR"; Multi = $true}
     "AUR-Scrypt" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Aurora"; Symbol = "AUR"; Multi = $true}
     "AUR-SHA256d" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Aurora"; Symbol = "AUR"; Multi = $true}
@@ -67,6 +68,7 @@
     "B1T" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Bit"; Symbol = "B1T"}
     "B2G" = [PSCustomObject]@{Algo = "Ethash"; Name = "Bitcoiin2gen"; Symbol = "B2G"}
     "BBC" = [PSCustomObject]@{Algo = "Take2"; Name = "BBC Coin"; Symbol = "BBC"}
+    "BBLU" = [PSCustomObject]@{Algo = "SHA256d"; Name = "BitBlu"; Symbol = "BBLU"}
     "BBR" = [PSCustomObject]@{Algo = "Wildkeccak"; Name = "Boolberry"; Symbol = "BBR"}
     "BBS" = [PSCustomObject]@{Algo = "CryptoNightLiteV7"; Name = "BBSCoin"; Symbol = "BBS"}
     "BC2" = [PSCustomObject]@{Algo = "SHA256d"; Name = "BitCoin II"; Symbol = "BC2"}
@@ -127,6 +129,7 @@
     "BTCHP" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Betchip"; Symbol = "BTCHP"}
     "BTCP" = [PSCustomObject]@{Algo = "Equihash24x7"; Name = "BitcoinPrivate"; Symbol = "BTCP"}
     "BTCS" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Bitsilver"; Symbol = "BTCS"}
+    "BTCV" = [PSCustomObject]@{Algo = "SHA256d"; Name = "BitcoinValue"; Symbol = "BTCV"}
     "BTCZ" = [PSCustomObject]@{Algo = "Equihash24x5"; Name = "Bitcoinz"; Symbol = "BTCZ"}
     "BTE" = [PSCustomObject]@{Algo = "YescryptR16"; Name = "Bitweb"; Symbol = "BTE"}
     "BTFC" = [PSCustomObject]@{Algo = "X11"; Name = "Butterfly"; Symbol = "BTFC"}
@@ -179,6 +182,7 @@
     "CMS" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Cmusicai"; Symbol = "CMS"}
     "CNOTE" = [PSCustomObject]@{Algo = "Quark"; Name = "C-Note"; Symbol = "CNOTE"}
     "CNS" = [PSCustomObject]@{Algo = "Ethash"; Name = "Cygnus"; Symbol = "CNS"}
+    "CONN" = [PSCustomObject]@{Algo = "RandomX2b"; Name = "ConnectCoin"; Symbol = "CONN"}
     "COSA" = [PSCustomObject]@{Algo = "Cosa"; Name = "Cosanta"; Symbol = "COSA"}
     "CPAY" = [PSCustomObject]@{Algo = "CryptixOX8"; Name = "Cryptix"; Symbol = "CPAY"}
     "CPU" = [PSCustomObject]@{Algo = "CpuPower"; Name = "Cpuchain"; Symbol = "CPU"}
@@ -264,6 +268,7 @@
     "EPIC-ProgPoWEpic" = [PSCustomObject]@{Algo = "ProgPowEpic"; Name = "EpicCash"; Symbol = "EPIC"; Multi = $true}
     "EPIC-RandomEPIC" = [PSCustomObject]@{Algo = "RandomEPIC"; Name = "EpicCash"; Symbol = "EPIC"; Multi = $true}
     "EPIC-RandomX" = [PSCustomObject]@{Algo = "RandomEPIC"; Name = "EpicCash"; Symbol = "EPIC"; Multi = $true}
+    "EPPE" = [PSCustomObject]@{Algo = "HMQ1725"; Name = "Peppers"; Symbol = "EPPE"}
     "EQPAY" = [PSCustomObject]@{Algo = "YespowerEQPAY"; Name = "Equitypay"; Symbol = "EQPAY"}
     "EQT" = [PSCustomObject]@{Algo = "X11"; Name = "Equitrade"; Symbol = "EQT"}
     "ERC" = [PSCustomObject]@{Algo = "Hodl"; Name = "EuropeCoin"; Symbol = "ERC"}
@@ -301,6 +306,7 @@
     "FCH" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Freecash"; Symbol = "FCH"}
     "FIRO" = [PSCustomObject]@{Algo = "FiroPoW"; Name = "Firo"; Symbol = "FIRO"}
     "FIURY" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Fiury"; Symbol = "FIURY"}
+    "FIX" = [PSCustomObject]@{Algo = "SHA256d"; Name = "FixedCoin"; Symbol = "FIX"}
     "FJAR" = [PSCustomObject]@{Algo = "SHA3t"; Name = "Fjarcode"; Symbol = "FJAR"}
     "FJC" = [PSCustomObject]@{Algo = "ScryptN11"; Name = "Fujicoin"; Symbol = "FJC"}
     "FLC" = [PSCustomObject]@{Algo = "Xcrypt"; Name = "FlowCoin"; Symbol = "FLC"}
@@ -312,6 +318,7 @@
     "FNNC" = [PSCustomObject]@{Algo = "YescryptR16"; Name = "Fennec"; Symbol = "FNNC"}
     "FOXD" = [PSCustomObject]@{Algo = "X16rv2"; Name = "FoxDcoin"; Symbol = "FOXD"}
     "FREN" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Fren"; Symbol = "FREN"}
+    "FRIO" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Friotaioch"; Symbol = "FRIO"}
     "FROG" = [PSCustomObject]@{Algo = "BMW512"; Name = "Frog"; Symbol = "FROG"}
     "FSC" = [PSCustomObject]@{Algo = "Take2"; Name = "Fsociety"; Symbol = "FSC"}
     "FTB" = [PSCustomObject]@{Algo = "Mike"; Name = "Fortuneblock"; Symbol = "FTB"}
@@ -462,6 +469,7 @@
     "JKC" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Junk"; Symbol = "JKC"}
     "JOSS" = [PSCustomObject]@{Algo = "Allium"; Name = "Joss Network"; Symbol = "JOSS"}
     "JOYS" = [PSCustomObject]@{Algo = "Ethash"; Name = "Joys Digital"; Symbol = "JOYS"}
+    "JTM" = [PSCustomObject]@{Algo = "TowerWalk"; Name = "Jetsam"; Symbol = "JTM"}
     "JUNO" = [PSCustomObject]@{Algo = "RandomJUNO"; Name = "Juno Cash"; Symbol = "JUNO"}
     "KAD" = [PSCustomObject]@{Algo = "Randomkadikama"; Name = "Kadikama"; Symbol = "KAD"}
     "KAS" = [PSCustomObject]@{Algo = "kHeavyHash"; Name = "Kaspa"; Symbol = "KAS"}
@@ -482,6 +490,7 @@
     "KRGN-KawPOW" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Kerrigan"; Symbol = "KRGN"; Multi = $true}
     "KRGN-X11" = [PSCustomObject]@{Algo = "X11"; Name = "Kerrigan"; Symbol = "KRGN"; Multi = $true}
     "KRX" = [PSCustomObject]@{Algo = "KeryxHash"; Name = "KERYX"; Symbol = "KRX"}
+    "KSH" = [PSCustomObject]@{Algo = "YespowerKSH"; Name = "Korsh"; Symbol = "KSH"}
     "KUS" = [PSCustomObject]@{Algo = "Take2"; Name = "Kusa"; Symbol = "KUS"}
     "KV5" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Kvanta5"; Symbol = "KV5"}
     "KVA" = [PSCustomObject]@{Algo = "RandomKEVA"; Name = "Kevacoin"; Symbol = "KVA"}
@@ -575,7 +584,7 @@
     "MYNT" = [PSCustomObject]@{Algo = "X16s"; Name = "Mynt"; Symbol = "MYNT"}
     "MYNTA" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Mynta"; Symbol = "MYNTA"}
     "MYS" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Mystery"; Symbol = "MYS"}
-    "MYT" = [PSCustomObject]@{Algo = "RandomX"; Name = "Mytherra"; Symbol = "MYT"}
+    "MYT" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Mytherra"; Symbol = "MYT"}
     "NACA" = [PSCustomObject]@{Algo = "Argon2Chukwa"; Name = "NashCash"; Symbol = "NACA"}
     "NAD" = [PSCustomObject]@{Algo = "SHA256csm"; Name = "Nadir"; Symbol = "NAD"}
     "NBX" = [PSCustomObject]@{Algo = "CryptoNightLiteV7"; Name = "NibbleClassic"; Symbol = "NBX"}
@@ -606,12 +615,16 @@
     "NSD" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Nasda"; Symbol = "NSD"}
     "NTL" = [PSCustomObject]@{Algo = "KarlsenHash"; Name = "Nautilus"; Symbol = "NTL"}
     "NUKO" = [PSCustomObject]@{Algo = "Ethash"; Name = "Nekonium"; Symbol = "NUKO"}
+    "NULL" = [PSCustomObject]@{Algo = "NullPow"; Name = "Null"; Symbol = "NULL"}
+    "NUMN" = [PSCustomObject]@{Algo = "PoScan"; Name = "Numen"; Symbol = "NUMN"}
     "NVC" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Novacoin"; Symbol = "NVC"}
     "NVOL" = [PSCustomObject]@{Algo = "KeccakC"; Name = "Nvolve"; Symbol = "NVOL"}
+    "NXC" = [PSCustomObject]@{Algo = "YespowerSUGAR"; Name = "NexCoin"; Symbol = "NXC"}
     "NXL" = [PSCustomObject]@{Algo = "NxlHash"; Name = "Nexellia"; Symbol = "NXL"}
     "NXS" = [PSCustomObject]@{Algo = "NexusHash"; Name = "Nexus"; Symbol = "NXS"}
     "NYAN" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Nyancoin"; Symbol = "NYAN"}
     "NYBC" = [PSCustomObject]@{Algo = "Ethash"; Name = "NewYorkBlockchain"; Symbol = "NYBC"}
+    "NYC" = [PSCustomObject]@{Algo = "Scrypt"; Name = "NewYork"; Symbol = "NYC"}
     "NYGC" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Newyorkgoldcoin"; Symbol = "NYGC"}
     "NYX" = [PSCustomObject]@{Algo = "NeoScrypt"; Name = "Nyxcoin"; Symbol = "NYX"}
     "OBD" = [PSCustomObject]@{Algo = "MinotaurX"; Name = "Obidoge"; Symbol = "OBD"}
@@ -625,6 +638,7 @@
     "OMEGA" = [PSCustomObject]@{Algo = "X11"; Name = "Omega"; Symbol = "OMEGA"}
     "ONION" = [PSCustomObject]@{Algo = "X13"; Name = "Deeponion"; Symbol = "ONION"}
     "ONX" = [PSCustomObject]@{Algo = "Yespower"; Name = "Onyx"; Symbol = "ONX"}
+    "OPCA" = [PSCustomObject]@{Algo = "RandomOPCA"; Name = "Opacra"; Symbol = "OPCA"}
     "ORB" = [PSCustomObject]@{Algo = "NeoScrypt"; Name = "Orbitcoin"; Symbol = "ORB"}
     "OSMI" = [PSCustomObject]@{Algo = "X11"; Name = "Osmium"; Symbol = "OSMI"}
     "OSN" = [PSCustomObject]@{Algo = "Take2"; Name = "Osinpay"; Symbol = "OSN"}
@@ -638,6 +652,7 @@
     "PBTC" = [PSCustomObject]@{Algo = "HeavyHash"; Name = "PhotonicBitcoin"; Symbol = "PBTC"}
     "PCN" = [PSCustomObject]@{Algo = "RandomPCN"; Name = "Pcoin"; Symbol = "PCN"}
     "PCOIN" = [PSCustomObject]@{Algo = "X11"; Name = "Pioneercoin"; Symbol = "PCOIN"}
+    "PDC" = [PSCustomObject]@{Algo = "RandomArq"; Name = "PrivacydataCoin"; Symbol = "PDC"}
     "PEP" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Pepe"; Symbol = "PEP"}
     "PEPEW" = [PSCustomObject]@{Algo = "HoohashPepeW"; Name = "Pepepow"; Symbol = "PEPEW"}
     "PEXA" = [PSCustomObject]@{Algo = "X16rv2"; Name = "Pexa Coin"; Symbol = "PEXA"}
@@ -756,6 +771,7 @@
     "SNAP" = [PSCustomObject]@{Algo = "RandomSNAP"; Name = "SnapCoin"; Symbol = "SNAP"}
     "SOH" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Stohn"; Symbol = "SOH"}
     "SONO" = [PSCustomObject]@{Algo = "SonoA"; Name = "Sono"; Symbol = "SONO"}
+    "SOQ" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Soqu"; Symbol = "SOQ"}
     "SOTER" = [PSCustomObject]@{Algo = "Soterg"; Name = "Soteria"; Symbol = "SOTER"}
     "SOV" = [PSCustomObject]@{Algo = "X16r"; Name = "Sovereign"; Symbol = "SOV"}
     "SPACE" = [PSCustomObject]@{Algo = "SHA256d"; Name = "MVC"; Symbol = "SPACE"}
@@ -782,6 +798,7 @@
     "SYS" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Syscoin"; Symbol = "SYS"}
     "TAFT" = [PSCustomObject]@{Algo = "Take2"; Name = "Cointaft"; Symbol = "TAFT"}
     "TAPE" = [PSCustomObject]@{Algo = "Poseidon2b"; Name = "Retro Boomer"; Symbol = "TAPE"}
+    "TAR" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Tar"; Symbol = "TAR"}
     "TCR" = [PSCustomObject]@{Algo = "MTPTcr"; Name = "Tecracoin"; Symbol = "TCR"}
     "TDC" = [PSCustomObject]@{Algo = "YespowerTIDE"; Name = "Tidecoin"; Symbol = "TDC"}
     "TENT" = [PSCustomObject]@{Algo = "Equihash24x5"; Name = "Tent"; Symbol = "TENT"}
@@ -850,6 +867,7 @@
     "VLS-SHA256d" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Veles"; Symbol = "VLS"; Multi = $true}
     "VLS-X11" = [PSCustomObject]@{Algo = "X11"; Name = "Veles"; Symbol = "VLS"; Multi = $true}
     "VLS-X16r" = [PSCustomObject]@{Algo = "X16r"; Name = "Veles"; Symbol = "VLS"; Multi = $true}
+    "VMESH" = [PSCustomObject]@{Algo = "SHA256d"; Name = "VargaMesh"; Symbol = "VMESH"}
     "VOLLAR" = [PSCustomObject]@{Algo = "EquihashVds"; Name = "VDimension"; Symbol = "VOLLAR"}
     "VORA" = [PSCustomObject]@{Algo = "FiroPoW"; Name = "Privora"; Symbol = "VORA"}
     "VOT" = [PSCustomObject]@{Algo = "Equihash"; Name = "Votecoin"; Symbol = "VOT"}
@@ -893,6 +911,7 @@
     "XGCS" = [PSCustomObject]@{Algo = "X16r"; Name = "Xgalaxycoin"; Symbol = "XGCS"}
     "XGM" = [PSCustomObject]@{Algo = "EquihashR25x5"; Name = "Defis"; Symbol = "XGM"}
     "XHV" = [PSCustomObject]@{Algo = "CryptoNightHeavyXhv"; Name = "Haven"; Symbol = "XHV"}
+    "XID" = [PSCustomObject]@{Algo = "MetalDAG"; Name = "XCoin"; Symbol = "XID"}
     "XJO" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Joulecoin"; Symbol = "XJO"}
     "XKR" = [PSCustomObject]@{Algo = "CryptoNightTurtle"; Name = "Kryptokrona"; Symbol = "XKR"}
     "XLA" = [PSCustomObject]@{Algo = "Panthera"; Name = "Scala"; Symbol = "XLA"}
@@ -952,6 +971,7 @@
     "YTN" = [PSCustomObject]@{Algo = "YespowerR16"; Name = "Yenten"; Symbol = "YTN"}
     "ZANO" = [PSCustomObject]@{Algo = "ProgPoWZ"; Name = "Zano"; Symbol = "ZANO"}
     "ZAP" = [PSCustomObject]@{Algo = "Ethash"; Name = "Zap"; Symbol = "ZAP"}
+    "ZCD" = [PSCustomObject]@{Algo = "RandomXv2"; Name = "Zycord"; Symbol = "ZCD"}
     "ZCH" = [PSCustomObject]@{Algo = "Equihash24x5"; Name = "0cash"; Symbol = "ZCH"}
     "ZCL" = [PSCustomObject]@{Algo = "Equihash24x7"; Name = "Zclassic"; Symbol = "ZCL"}
     "ZCR" = [PSCustomObject]@{Algo = "Lyra2z"; Name = "Zcore"; Symbol = "ZCR"}
