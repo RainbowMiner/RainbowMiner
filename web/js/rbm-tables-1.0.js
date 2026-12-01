@@ -179,10 +179,8 @@ const RbmTables = (function () {
 
         // header filters (bootstrap-table filter-control)
         if (d.filterControl === "select") {
-            // the options are whole cell values, so the match is always exact
             col.headerFilter = selectFilter;
-            col.headerFilterFunc = (value, cellValue) =>
-                String(cellValue === null || cellValue === undefined ? "" : cellValue) === String(value);
+            col.headerFilterFunc = (d.filterStrictSearch === "true" || d.filterStricSearch === "true") ? "=" : "like";
         } else if (d.filterControl === "input") {
             col.headerFilter = "input";
             col.headerFilterFunc = "like";
