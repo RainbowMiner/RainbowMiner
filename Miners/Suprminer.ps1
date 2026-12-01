@@ -27,8 +27,8 @@ if ($IsLinux) {
 # LinuxOnly: the Windows build drops the stratum connection while waiting for a job (os error 10060)
 # Quantus: SuprNova only, the miner rejects the job format of other pools ("unsupported Quantus job algorithm")
 # MinMemGb is checked against usable VRAM (a 12 GB card counts as ~10.4 GB on Windows), XNT needs a 12 GB+ card
-# PearlHash: Ada and newer only. On Turing and Ampere the miner is several times slower than other PearlHash miners
-#            and keeps most of a CPU core busy per card, enough to stall everything else on a small CPU
+# PearlHash: Blackwell only, the fast FP8 kernel needs it. Older cards fall back to a path that is several times slower
+#            than other PearlHash miners and keeps most of a CPU core busy per card, enough to stall a small CPU
 $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "bc3hash";      Params = "-a sha3t";     ExtendInterval = 2; LinuxOnly = $true} #BC3Hash/BC3
     [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
@@ -36,7 +36,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "groestl";      Params = "-a groestl";   ExtendInterval = 2; LinuxOnly = $true} #Groestl/GRS
     [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
     [PSCustomObject]@{MainAlgorithm = "neoscrypt";    Params = "-a neoscrypt"; ExtendInterval = 2; LinuxOnly = $true} #NeoScrypt/PXC
-    [PSCustomObject]@{MainAlgorithm = "pearlhash";    Params = "-a pearl";     ExtendInterval = 2; ExcludeArch = @("Turing","Ampere"); ExcludePoolName = "^Pearlhash"} #PearlHash/PRL, Ada and newer
+    [PSCustomObject]@{MainAlgorithm = "pearlhash";    Params = "-a pearl";     ExtendInterval = 2; ExcludeArch = @("Turing","Ampere","Ada"); ExcludePoolName = "^Pearlhash"} #PearlHash/PRL, Blackwell only
     [PSCustomObject]@{MainAlgorithm = "poseidon2b";   Params = "-a noid";      ExtendInterval = 2; ExcludeArch = @("Turing")} #Poseidon2b/NOID+TAPE, Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "qhash";        Params = "-a qhash";     ExtendInterval = 2; LinuxOnly = $true} #Qhash/QTC
     [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2; ExcludePoolName = "^(?!.*suprnova)"} #Quantus/QUAN
