@@ -541,6 +541,7 @@
     "MAZA-SHA256d" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Maza"; Symbol = "MAZA"; Multi = $true}
     "MBC" = [PSCustomObject]@{Algo = "Yespower2b"; Name = "Microbitcoin"; Symbol = "MBC"}
     "MBGL" = [PSCustomObject]@{Algo = "Skunk"; Name = "Mobitglobal"; Symbol = "MBGL"}
+    "MCA" = [PSCustomObject]@{Algo = "MercaHashV2"; Name = "Mercatura"; Symbol = "MCA"}
     "MCL" = [PSCustomObject]@{Algo = "Equihash"; Name = "Marmara"; Symbol = "MCL"}
     "MCM" = [PSCustomObject]@{Algo = "Peach"; Name = "Mochimo"; Symbol = "MCM"}
     "MDEX" = [PSCustomObject]@{Algo = "X16r"; Name = "Moondex"; Symbol = "MDEX"}
