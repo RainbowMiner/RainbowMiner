@@ -390,28 +390,38 @@ pre {
     cursor: auto;
 }
 
-/* dark mode: the tabulator_bootstrap5 theme is compiled light-only */
-[data-bs-theme=dark] .tabulator,
-[data-bs-theme=dark] .tabulator-row,
-[data-bs-theme=dark] .tabulator .tabulator-footer {
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
-}
-[data-bs-theme=dark] .tabulator .tabulator-header,
-[data-bs-theme=dark] .tabulator .tabulator-header .tabulator-col,
-[data-bs-theme=dark] .tabulator .tabulator-footer .tabulator-page {
+/* dark mode: the tabulator_bootstrap5 theme follows data-bs-theme itself. The
+ * rules below repeat its selectors (equal specificity, loaded later) to keep the
+ * shaded header, the striped rows and the footer of the dashboard. */
+html[data-bs-theme=dark] .tabulator:not(.thead-light) .tabulator-header,
+html[data-bs-theme=dark] .tabulator:not(.thead-light) .tabulator-header .tabulator-col {
     background-color: var(--bs-tertiary-bg);
-    color: var(--bs-body-color);
 }
-[data-bs-theme=dark] .tabulator-row.tabulator-row-even {
+/* the rows carry the colour: opaque cells would hide the stripes and row classes */
+html[data-bs-theme=dark] .tabulator .tabulator-tableholder .tabulator-table {
+    background-color: var(--bs-body-bg);
+}
+html[data-bs-theme=dark] .tabulator .tabulator-cell,
+html[data-bs-theme=dark] .tabulator .tabulator-row:hover .tabulator-cell {
+    background-color: transparent;
+}
+html[data-bs-theme=dark] .tabulator .tabulator-row.tabulator-row-even {
     background-color: var(--bs-secondary-bg);
 }
-[data-bs-theme=dark] .tabulator-row.tabulator-selectable:hover {
+html[data-bs-theme=dark] .tabulator .tabulator-row:hover {
     background-color: var(--bs-tertiary-bg);
 }
-/* footer total rows (bottomCalc) as a bg-primary band; !important beats the theme's holder rules */
+html[data-bs-theme=dark] .tabulator .tabulator-row.tabulator-selected {
+    background-color: rgba(var(--bs-primary-rgb), .35);
+}
+html[data-bs-theme=dark] .tabulator .tabulator-footer {
+    background-color: var(--bs-body-bg);
+}
+/* footer total rows (bottomCalc) as a bg-primary band; the dark selectors beat the theme's own !important rules */
 .tabulator .tabulator-footer .tabulator-calcs-holder,
-.tabulator .tabulator-footer .tabulator-calcs-holder .tabulator-row {
+.tabulator .tabulator-footer .tabulator-calcs-holder .tabulator-row,
+html[data-bs-theme=dark] .tabulator .tabulator-footer .tabulator-calcs-holder,
+html[data-bs-theme=dark] .tabulator .tabulator-footer .tabulator-calcs-holder .tabulator-row {
     background: var(--bs-primary) !important;
     color: #fff !important;
 }
@@ -420,17 +430,6 @@ pre {
     border-bottom: none;
 }
 
-/* the light theme brightens headers/pager buttons on hover - keep text readable */
-[data-bs-theme=dark] .tabulator .tabulator-header .tabulator-col.tabulator-sortable:hover,
-[data-bs-theme=dark] .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover {
-    background-color: var(--bs-secondary-bg);
-    color: var(--bs-body-color);
-}
-[data-bs-theme=dark] .tabulator .tabulator-footer .tabulator-page:not(.disabled):hover,
-[data-bs-theme=dark] .tabulator .tabulator-footer .tabulator-page.active {
-    background-color: var(--bs-secondary-bg);
-    color: var(--bs-body-color);
-}
 [data-bs-theme=dark] .tabulator .tabulator-header .tabulator-col .tabulator-header-filter input,
 [data-bs-theme=dark] .tabulator .tabulator-header .tabulator-col .tabulator-header-filter select {
     background-color: var(--bs-body-bg);

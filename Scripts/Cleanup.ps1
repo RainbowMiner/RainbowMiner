@@ -2000,6 +2000,13 @@ try {
         if (Test-Path "Scripts\Wrapper.ps1") {Remove-Item "Scripts\Wrapper.ps1" -Force -ErrorAction Ignore; $ChangesTotal++}
     }
 
+    if ($Version -le (Get-Version "5.0.4.1")) {
+        # the web libraries live in versioned folders, the update leaves the previous ones behind
+        @("bootstrap-5.3.3","bootstrap-icons-1.11.3","tabulator-6.3.1") | Foreach-Object {
+            if (Test-Path "web\vendor\$_") {Remove-Item "web\vendor\$_" -Recurse -Force -ErrorAction Ignore; $ChangesTotal++}
+        }
+    }
+
     ###
     ### END OF VERSION CHECKS
     ###
