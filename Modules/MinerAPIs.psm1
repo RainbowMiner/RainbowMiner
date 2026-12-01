@@ -64,7 +64,7 @@ class Miner {
     [int]$CrashCount = 0
     [int]$MaxBenchmarkRounds = 3
     [double]$MaxRejectedShareRatio = 0.3
-    [int]$MiningPriority
+    [Nullable[int]]$MiningPriority
     [string]$MiningAffinity
     [int]$ShareCheck = 0
     [int]$StaticPort = 0

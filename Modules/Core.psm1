@@ -4923,7 +4923,7 @@ function Invoke-Core {
             $Miner.SetPriorities(
                 $(if ($Miner.MiningPriority -ne $null) { $Miner.MiningPriority } else { $Session.Config.MiningPriorityCPU }),
                 $(if ($Miner.MiningPriority -ne $null) { $Miner.MiningPriority } else { $Session.Config.MiningPriorityGPU }),
-                $(if ($Miner.MiningAffinity -ne $null) { $Miner.MiningAffinity } elseif ($Miner.DeviceModel -ne "CPU") { $Session.Config.GPUMiningAffinity })
+                $(if ($Miner.MiningAffinity) { $Miner.MiningAffinity } elseif ($Miner.DeviceModel -ne "CPU") { $Session.Config.GPUMiningAffinity })
             )
 
             $Session.DecayStart = (Get-Date).ToUniversalTime()
