@@ -359,6 +359,26 @@ pre {
 .tabulator .rbm-expander,
 .tabulator .rbm-select { cursor: pointer; }
 
+/* header filters */
+.tabulator .tabulator-header .tabulator-header-filter .rbm-filter-select {
+    width: 100%;
+    min-width: 0;
+    padding-left: .4rem;
+    text-overflow: ellipsis;
+}
+.tabulator .tabulator-header .tabulator-header-filter input {
+    padding: .25rem .4rem;
+    font-size: .875rem;
+}
+/* touch: iOS zooms the page when a focused control is below 16px */
+@media (pointer: coarse) {
+    .tabulator .tabulator-header .tabulator-header-filter .rbm-filter-select,
+    .tabulator .tabulator-header .tabulator-header-filter input {
+        font-size: 16px;
+        min-height: 2.25rem;
+    }
+}
+
 /* detail view rows */
 .tabulator-row .rbm-detail {
     display: block;

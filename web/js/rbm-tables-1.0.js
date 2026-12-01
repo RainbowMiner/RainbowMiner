@@ -58,6 +58,76 @@ const RbmTables = (function () {
     }
 
     /* ------------------------------------------------------------------ */
+    /* Select header filter                                                 */
+    /* ------------------------------------------------------------------ */
+
+    // A native <select> instead of Tabulator's "list" editor. That one is a
+    // text input: on touch devices it opens the on-screen keyboard, the
+    // keyboard's resize event closes the popup again, and a tap on the
+    // already focused input does not reopen it.
+
+    const selectFills = new WeakMap(); // Tabulator instance -> Map(field -> fill function)
+
+    function refreshSelectFilters(table) {
+        const fills = selectFills.get(table);
+        if (!fills) return;
+        for (const fill of fills.values()) fill();
+    }
+
+    function selectFilter(cell, onRendered, success) {
+        const table = cell.getTable();
+        const field = cell.getField();
+        const initial = cell.getValue();
+
+        const select = document.createElement("select");
+        select.className = "form-select form-select-sm rbm-filter-select";
+        select.setAttribute("aria-label", "Filter " + (cell.getColumn().getDefinition().title || field));
+
+        let key = null;     // signature of the rendered option list
+        let stale = false;  // data changed while the picker may be open
+
+        const fill = (force) => {
+            // never swap the options under an open picker
+            if (!force && document.activeElement === select) { stale = true; return; }
+            stale = false;
+            const current = key === null
+                ? ((initial === null || initial === undefined) ? "" : String(initial))
+                : select.value;
+            const seen = new Set();
+            let rows = [];
+            try { rows = table.getData() || []; } catch (e) {}
+            for (const row of rows) {
+                const v = row ? row[field] : undefined;
+                if (v === null || v === undefined || v === "") continue;
+                seen.add(String(v));
+            }
+            // an active filter stays visible, also when its value left the data
+            if (current !== "") seen.add(current);
+            const values = Array.from(seen).sort(smartCompare);
+            const newKey = values.join("\u0000");
+            if (newKey === key) return;
+            key = newKey;
+            select.textContent = "";
+            select.appendChild(new Option("", ""));
+            for (const v of values) select.appendChild(new Option(v, v));
+            select.value = current;
+        };
+
+        select.addEventListener("change", () => success(select.value));
+        // catch up right before the picker opens and after it closes
+        select.addEventListener("pointerdown", () => { if (stale) fill(true); });
+        select.addEventListener("blur", () => { if (stale) fill(true); });
+
+        // one entry per field: clearHeaderFilter() rebuilds the element
+        let fills = selectFills.get(table);
+        if (!fills) { fills = new Map(); selectFills.set(table, fills); }
+        fills.set(field, fill);
+
+        fill(true);
+        return select;
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Attribute parsing                                                    */
     /* ------------------------------------------------------------------ */
 
@@ -109,9 +179,10 @@ const RbmTables = (function () {
 
         // header filters (bootstrap-table filter-control)
         if (d.filterControl === "select") {
-            col.headerFilter = "list";
-            col.headerFilterParams = { valuesLookup: true, sort: "asc", clearable: true };
-            col.headerFilterFunc = (d.filterStrictSearch === "true" || d.filterStricSearch === "true") ? "=" : "like";
+            // the options are whole cell values, so the match is always exact
+            col.headerFilter = selectFilter;
+            col.headerFilterFunc = (value, cellValue) =>
+                String(cellValue === null || cellValue === undefined ? "" : cellValue) === String(value);
         } else if (d.filterControl === "input") {
             col.headerFilter = "input";
             col.headerFilterFunc = "like";
@@ -363,6 +434,8 @@ const RbmTables = (function () {
 
         const table = new Tabulator(container, config);
         registry.set(container, table);
+
+        table.on("dataProcessed", () => refreshSelectFilters(table));
 
         // track the latest horizontal position, also while a fetch is running
         table.on("tableBuilt", () => {
