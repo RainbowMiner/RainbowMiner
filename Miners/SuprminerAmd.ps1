@@ -13,10 +13,10 @@ if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $InfoOnly) {return} # 
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "422{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.77"
+$Version = "1.9.78"
 
 $Path = ".\Bin\AMD-Suprminer\suprminer-neptune"
-$Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.77-suprminer/suprminer-1.9.77-linux-amd-x86_64.tar.gz"
+$Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.78-suprminer/suprminer-1.9.78-linux-amd-x86_64.tar.gz"
 
 # OpenCL build without CUDA: -d takes the OpenCL device index
 # Quantus: SuprNova only, the miner rejects the job format of other pools ("unsupported Quantus job algorithm")
