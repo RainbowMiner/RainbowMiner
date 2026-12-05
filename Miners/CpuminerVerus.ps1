@@ -13,6 +13,8 @@ $Path = $null
 
 if ($IsLinux) {
     if ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUInfo.Features.ARM) {
+        # VerusHash (Haraka) uses the AES crypto extension unconditionally, the build dies on ARM CPUs without it (e.g. Raspberry Pi 4)
+        if (-not $Global:GlobalCPUInfo.Features.aes) {return}
         $Path = ".\Bin\CPU-CcminerVerus\ccminer"
         $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.4-ccminerverus/ccminerverus23-3.8.4-cpu-arm.7z"
     } else {
