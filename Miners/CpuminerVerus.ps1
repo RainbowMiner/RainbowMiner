@@ -33,7 +33,7 @@ $DevFee = 0.0
 $Version = "3.8.3a"
 
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "verus"; Params = ""} #VerusHash
+    [PSCustomObject]@{MainAlgorithm = "verus"; Params = ""; ExcludePoolName = "Zpool"} #VerusHash, Zpool rejects the ccminer_CPU agent ("Incompatible miner")
 )
 
 Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
@@ -42,6 +42,7 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     CheckSSL = $true
     CpuParams = $true
     ExtendDefault = 2
+    UseExcludePool = $true
     InfoTypes = @("CPU","ARMCPU")
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
