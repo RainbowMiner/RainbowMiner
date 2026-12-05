@@ -51,7 +51,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "sha3t"; Params = "-a sha3t"; ExtendInterval = 2} #SHA3t/FJAR
     [PSCustomObject]@{MainAlgorithm = "skydoge"; Params = "-a skydoge"; ExtendInterval = 2} #SkyDoge/SKYDOGE
     [PSCustomObject]@{MainAlgorithm = "soterg"; Params = "-a soterg"; ExtendInterval = 2} #SoterG/SOTER
-    [PSCustomObject]@{MainAlgorithm = "verus"; Params = "-a verus"; ExtendInterval = 2} #VerusHash/VRSC
+    #[PSCustomObject]@{MainAlgorithm = "verus"; Params = "-a verus"; ExtendInterval = 2} #VerusHash/VRSC, disabled until the miner supports VerusHash 2.3
     [PSCustomObject]@{MainAlgorithm = "whirlpoolx2"; Params = "-a whirlpoolx2"; ExtendInterval = 2} #WhirlpoolX2/CAP
     [PSCustomObject]@{MainAlgorithm = "x16rt"; Params = "-a x16rt"; ExtendInterval = 2} #X16rt/GIN
     [PSCustomObject]@{MainAlgorithm = "x25x"; Params = "-a x25x"; ExtendInterval = 2} #X25x/SIN

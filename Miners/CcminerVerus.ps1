@@ -25,7 +25,7 @@ $DevFee = 0.0
 $Version = "3.8.3"
 
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "verus"; Params = "-a verus"; ExtendInterval = 2} #Verushash
+    #[PSCustomObject]@{MainAlgorithm = "verus"; Params = "-a verus"; ExtendInterval = 2} #Verushash, disabled until the miner supports VerusHash 2.3
 )
 
 if (-not $InfoOnly) {
