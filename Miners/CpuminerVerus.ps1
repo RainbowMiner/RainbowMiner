@@ -14,15 +14,15 @@ $Path = $null
 if ($IsLinux) {
     if ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUInfo.Features.ARM) {
         $Path = ".\Bin\CPU-CcminerVerus\ccminer"
-        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.3a-ccminerverus/ccminerverus23-3.8.3a-cpu-arm.7z"
+        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.4-ccminerverus/ccminerverus23-3.8.4-cpu-arm.7z"
     } else {
         # the avx2 build links against glibc 2.38 and libcrypto.so.3
         $Path = ".\Bin\CPU-CcminerVerus\ccminer$(if ($Global:GlobalCPUInfo.Features.avx2 -and $Global:GlobalCPUInfo.Features.aes -and $Session.LibCVersion -and $Session.LibCVersion -ge (Get-Version '2.38')) {'-avx2'})"
-        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.3a-ccminerverus/ccminerverus23-3.8.3a-cpu-linux.7z"
+        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.4-ccminerverus/ccminerverus23-3.8.4-cpu-linux.7z"
     }
 } else {
     $Path = ".\Bin\CPU-CcminerVerus\ccminer$(if ($Global:GlobalCPUInfo.Features.avx2 -and $Global:GlobalCPUInfo.Features.aes) {'-avx2'}).exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.3a-ccminerverus/ccminerverus23-3.8.3a-cpu-win.7z"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.8.4-ccminerverus/ccminerverus23-3.8.4-cpu-win.7z"
 }
 
 if ($Path -eq $null) {return}
@@ -30,10 +30,10 @@ if ($Path -eq $null) {return}
 $ManualUri = "https://github.com/Oink70/ccminer-verus/releases"
 $Port = "235{0:d2}"
 $DevFee = 0.0
-$Version = "3.8.3a"
+$Version = "3.8.4"
 
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "verus"; Params = ""; ExcludePoolName = "Zpool"} #VerusHash, Zpool rejects the ccminer_CPU agent ("Incompatible miner")
+    [PSCustomObject]@{MainAlgorithm = "verus"; Params = ""} #VerusHash
 )
 
 Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
@@ -42,7 +42,6 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     CheckSSL = $true
     CpuParams = $true
     ExtendDefault = 2
-    UseExcludePool = $true
     InfoTypes = @("CPU","ARMCPU")
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
