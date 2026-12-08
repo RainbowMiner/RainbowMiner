@@ -988,6 +988,7 @@
     "ZER" = [PSCustomObject]@{Algo = "Equihash24x7"; Name = "Zero"; Symbol = "ZER"}
     "ZERC" = [PSCustomObject]@{Algo = "Equihash24x7"; Name = "ZeroClassic"; Symbol = "ZERC"}
     "ZIL" = [PSCustomObject]@{Algo = "Ethash"; Name = "Zilliqa"; Symbol = "ZIL"}
+    "ZMR" = [PSCustomObject]@{Algo = "RandomZMR"; Name = "Zecnero"; Symbol = "ZMR"}
     "ZMY" = [PSCustomObject]@{Algo = "Argon2d250"; Name = "Zumy"; Symbol = "ZMY"}
     "ZNY" = [PSCustomObject]@{Algo = "YescryptR8"; Name = "Bitzeny"; Symbol = "ZNY"}
     "ZOC" = [PSCustomObject]@{Algo = "NeoScrypt"; Name = "01Coin"; Symbol = "ZOC"}
