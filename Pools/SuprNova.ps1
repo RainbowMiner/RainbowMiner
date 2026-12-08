@@ -76,6 +76,7 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "XNT"    ; port = @(6471,6476)                                   ; regions = @("eu")}
 	[PSCustomObject]@{symbol = "ZEC"    ; port = @(3732)                                        ; regions = @("eu")}
     [PSCustomObject]@{symbol = "XMR"    ; port = @(6665,6666)                                   ; regions = @("eu","us-east")}
+    [PSCustomObject]@{symbol = "ZMR"    ; port = @(8394)                                        ; regions = @("eu")}
 )
 
 # The api reports Qubitcoin and Quantus both with symbol QTC, so the symbol alone
