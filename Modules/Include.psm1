@@ -695,10 +695,12 @@ function Export-ToCsvFile {
         [Switch]$UseCulture = $false
     )
     $Skip = if (Test-Path $FilePath) {1} else {0}
+    # -NoTypeInformation is obsolete since PowerShell 7.7 (warns on every use), but Windows PowerShell 5.1 still needs it
+    $CsvCompat = if ($PSVersionTable.PSVersion.Major -lt 6) {@{NoTypeInformation = $true}} else {@{}}
     if ($UseCulture) {
-        $InputObject | ConvertTo-Csv -NoTypeInformation -UseCulture -ErrorAction Ignore | Select-Object -Skip $Skip | Write-ToFile -FilePath $FilePath -Append
+        $InputObject | ConvertTo-Csv @CsvCompat -UseCulture -ErrorAction Ignore | Select-Object -Skip $Skip | Write-ToFile -FilePath $FilePath -Append
     } else {
-        $InputObject | ConvertTo-Csv -NoTypeInformation -ErrorAction Ignore | Select-Object -Skip $Skip | Write-ToFile -FilePath $FilePath -Append
+        $InputObject | ConvertTo-Csv @CsvCompat -ErrorAction Ignore | Select-Object -Skip $Skip | Write-ToFile -FilePath $FilePath -Append
     }
 }
 

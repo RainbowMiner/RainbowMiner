@@ -23,6 +23,9 @@ $GCRuns = 0
 
 $EnableFixBigInt = (Get-Command "Invoke-GetUrlAsync").parameters.fixbigint -ne $null
 
+# -NoTypeInformation is obsolete since PowerShell 7.7 (warns on every use), but Windows PowerShell 5.1 still needs it
+$CsvCompat = if ($PSVersionTable.PSVersion.Major -lt 6) {@{NoTypeInformation = $true}} else {@{}}
+
 While ($APIHttpListener.IsListening -and -not $API.Stop) {
     $Data    = $null
     $Context = $null
@@ -1088,7 +1091,7 @@ While ($APIHttpListener.IsListening -and -not $API.Stop) {
             Break
         }
         "/totalscsv" {
-            $Data = @((Get-Stat -Totals).Values | Sort-Object Pool | Select-Object) | ConvertTo-Csv -NoTypeInformation -ErrorAction Ignore
+            $Data = @((Get-Stat -Totals).Values | Sort-Object Pool | Select-Object) | ConvertTo-Csv @CsvCompat -ErrorAction Ignore
             $Data = $Data -join "`r`n"
             $ContentType = "text/csv"
             $ContentFileName = "totals_$(Get-Date -Format "yyyy-MM-dd_HHmmss").txt"
@@ -1106,7 +1109,7 @@ While ($APIHttpListener.IsListening -and -not $API.Stop) {
                     }
                     if (-not $APIData -or $APIData.LastWrite -lt (Get-ChildItem "Stats\Balances\Earnings.csv" -File).LastWriteTimeUtc) {
                         $Earnings = [System.Collections.Generic.List[PSCustomObject]]::new()
-                        $sourceFile = "Stats\Balances\Earnings.csv"
+                        $sourceFile = (Get-Item "Stats\Balances\Earnings.csv").FullName
 
                         $reader = [System.IO.StreamReader]::new($sourceFile)
                         $header = $reader.ReadLine()
@@ -1167,7 +1170,7 @@ While ($APIHttpListener.IsListening -and -not $API.Stop) {
                 }
 
                 if ($Parameters.as_csv) {
-                    $Data = $Earnings | ConvertTo-Csv -NoTypeInformation -UseCulture -ErrorAction Ignore
+                    $Data = $Earnings | ConvertTo-Csv @CsvCompat -UseCulture -ErrorAction Ignore
                     $Data = $Data -join "`r`n"
                     $ContentType = "text/csv"
                     $ContentFileName = "earnings_$(Get-Date -Format "yyyy-MM-dd_HHmmss").csv"
@@ -1304,7 +1307,7 @@ While ($APIHttpListener.IsListening -and -not $API.Stop) {
                 }
                 $ContentType = "text/csv"
                 $ContentFileName = "$(if ($Parameters.consolidate) {"consolidate"} else {"balances"})_$(Get-Date -Format "yyyy-MM-dd_HHmmss").csv"
-                $Data = $Balances | ConvertTo-Csv -NoTypeInformation -UseCulture -ErrorAction Ignore
+                $Data = $Balances | ConvertTo-Csv @CsvCompat -UseCulture -ErrorAction Ignore
                 $Data = $Data -join "`r`n"
             } else {
                 if (-not $Parameters.consolidate) {
@@ -1515,7 +1518,7 @@ While ($APIHttpListener.IsListening -and -not $API.Stop) {
             } | Sort-Object ActiveStart,Name,Device
                     
             if ($Parameters.as_csv) {
-                    $Data = $Activities | ConvertTo-Csv -NoTypeInformation -UseCulture -ErrorAction Ignore
+                    $Data = $Activities | ConvertTo-Csv @CsvCompat -UseCulture -ErrorAction Ignore
                     $Data = $Data -join "`r`n"
                     $ContentType = "text/csv"
                     $ContentFileName = "activities_$(Get-Date -Format "yyyy-MM-dd_HHmmss").csv"

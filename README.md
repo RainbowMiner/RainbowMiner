@@ -78,7 +78,7 @@ operation and the remaining configuration files.
 
 ## REQUIRED PRE-REQUISITES
 
-**Important note: RainbowMiner recommends PowerShell 7.6.10 (LTS, supported until November 2028). PowerShell 7.2 still works, but is out of support since November 2024 and receives no more security fixes. The memory leak of the early 7.3/7.4 releases has been fixed long ago. On Linux, PowerShell 7.4 and newer needs glibc 2.27 or newer (Ubuntu 18.04+, Debian 10+), on 32-bit ARM glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+). Older systems should stay on PowerShell 7.2.24. Windows 7 and 8.1 cannot run PowerShell 7.4 or newer either - install PowerShell 7.2.24 there.**
+**Important note: RainbowMiner recommends PowerShell 7.6.10 (LTS, supported until November 2028). PowerShell 7.7 runs RainbowMiner as well, but it is a short-term release without a Windows installer (.msi) and it needs a CPU with SSE4.2 (x86-64-v2, roughly Intel Nehalem / AMD Bulldozer or newer) - older CPUs must stay on 7.6. PowerShell 7.2 still works, but is out of support since November 2024 and receives no more security fixes. The memory leak of the early 7.3/7.4 releases has been fixed long ago. On Linux, PowerShell 7.4 and newer needs glibc 2.27 or newer (Ubuntu 18.04+, Debian 10+), on 32-bit ARM glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+). Older systems should stay on PowerShell 7.2.24. Windows 7 and 8.1 cannot run PowerShell 7.4 or newer either - install PowerShell 7.2.24 there.**
 
 ### Windows 7/8.1/10/11 pre-requisites
 

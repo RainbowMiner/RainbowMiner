@@ -11,6 +11,9 @@ if (-not (Get-Module PoolsLib)) { Import-Module .\Modules\PoolsLib.psm1 }
 
 $Version = Get-Version $Version
 
+# -NoTypeInformation is obsolete since PowerShell 7.7 (warns on every use), but Windows PowerShell 5.1 still needs it
+$CsvCompat = if ($PSVersionTable.PSVersion.Major -lt 6) {@{NoTypeInformation = $true}} else {@{}}
+
 $ConfigFiles.Keys | Foreach-Object {Set-Variable "$(if ($_ -ne "Config") {$_})ConfigFile" $ConfigFiles[$_].Path}
 
 $SavedFiles = @("Start.bat")
@@ -561,7 +564,7 @@ try {
                                     Duration  = $_.Duration
                                     Donation  = $_.Donation
                                 }
-                            } | Select-Object) | Export-Csv $_.FullName -NoTypeInformation -ErrorAction Ignore
+                            } | Select-Object) | Export-Csv $_.FullName @CsvCompat -ErrorAction Ignore
                 $ChangesTotal++
             }
 
