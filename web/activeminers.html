@@ -17,7 +17,7 @@
 >
   <thead>
       <tr>
-          <th data-field="Name" data-sortable="true" data-filter-control="select" data-formatter="formatName">Name</th>
+          <th data-field="tName" data-sortable="true" data-filter-control="select" data-filter-strict-search="true" data-formatter="formatName">Name</th>
           <th data-field="tDevices" data-sortable="true" data-filter-control="select" data-filter-strict-search="true">Devices</th>
           <th data-field="tOC" data-sortable="true" data-filter-control="select" data-filter-strict-search="true">OC</th>
           <th data-field="Profit" data-align="right" data-sortable="true" data-formatter="formatPricesBTC">Profit</th>
@@ -47,11 +47,10 @@ function formatBTCEff(data) {
 }
 
 function formatName(value, item, index) {
-    var Name = item.Name.split(/\-/)[0];
     if (item.ManualUri && item.ManualUri.toString() != '') {
-        Name = '<a href="' + esc(item.ManualUri) + '" target="_blank" title="Official miner page">' + esc(Name) + '</a>';
+        return '<a href="' + esc(item.ManualUri) + '" target="_blank" title="Official miner page">' + esc(value) + '</a>';
     }
-    return Name
+    return esc(value);
 }
 
 function formatActiveMiners(data) {
@@ -77,6 +76,9 @@ function formatActiveMiners(data) {
                 item.tDevFee += '/' + parseFloat(item.DevFee[item.Algorithm[1]]) + ' %';
             }
         }
+
+        // miner name without the device model, so that the Name filter lists each miner once
+        item.tName = item.BaseName || item.Name.split(/\-/)[0];
 
         // Format the device(s)
         item.tDevices = item.DeviceModel.toString();
@@ -112,7 +114,8 @@ function formatActiveMiners(data) {
         }
         if (!tOC.length) { tOC.push("-"); }
         item.tOC = tOC.join('<br />');
-        if (devicemodels.indexOf(item.DeviceModel)==-1) devicemodels.push(item.DeviceModel);
+        // WhatToMine works per device model: no buttons for combos
+        if (item.tDevices.indexOf('-') == -1 && devicemodels.indexOf(item.tDevices) == -1) devicemodels.push(item.tDevices);
     }
 
     (async () => {

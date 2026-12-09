@@ -17,7 +17,7 @@
     <thead>
         <tr>
             <th data-field="tEnabled" data-align="center" data-sortable="true" data-formatter="formatEnable">On/Off</th>
-            <th data-field="Name" data-sortable="true" data-filter-control="select" data-filter-strict-search="true" data-formatter="formatName">Name</th>
+            <th data-field="tName" data-sortable="true" data-filter-control="select" data-filter-strict-search="true" data-formatter="formatName">Name</th>
             <th data-field="tDevices" data-sortable="true" data-filter-control="select" data-filter-strict-search="true">Devices</th>
             <th data-field="tOC" data-sortable="true" data-filter-control="select" data-filter-strict-search="true">OC</th>
             <th data-field="Profit" data-align="right" data-sortable="true" data-formatter="formatPricesBTC">Profit</th>
@@ -95,11 +95,10 @@ function formatEnable(value, item, index) {
 }
 
 function formatName(value, item, index) {
-    var Name = item.Name.split(/\-/)[0];
     if (item.ManualUri && item.ManualUri.toString() != '') {
-        Name = '<a href="' + esc(item.ManualUri) + '" target="_blank" title="Official miner page">' + esc(Name) + '</a>';
+        return '<a href="' + esc(item.ManualUri) + '" target="_blank" title="Official miner page">' + esc(value) + '</a>';
     }
-    return Name
+    return esc(value);
 }
 
 function formatMiners(data) {
@@ -109,6 +108,9 @@ function formatMiners(data) {
     const cfg = ConfigLoader.getConfig();
 
     for (const item of data) {
+        // miner name without the device model, so that the Name filter lists each miner once
+        item.tName = item.BaseName || item.Name.split(/\-/)[0];
+
         // Format the device(s)
         item.tEnabled = !item.Disabled
         item.tDevices = item.DeviceModel.toString();

@@ -244,8 +244,8 @@ function formatMinerstats(data) {
         item.tSpeed = speed.join(" / ");
         item.tRatio = ratio.join(" / ");
 
-        // display only: the reset scripts need the raw item.Name incl. the -GPU suffix
-        item.tName = item.Name.replace(/-GPU.+$/,'');
+        // display only: the reset scripts need the raw item.Name incl. the device model
+        item.tName = item.BaseName || item.Name.split(/\-/)[0];
         item.tStatus = 'Ok';
         if (item.Benchmarking) item.tStatus = 'Benchmarking';
         else if (item.NeedsBenchmark) item.tStatus = 'Out-dated Benchmark'
