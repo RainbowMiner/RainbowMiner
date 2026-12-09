@@ -13,14 +13,14 @@ if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return}
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.82"
+$Version = "1.9.83"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.82-suprminer/suprminer-1.9.82-linux-x86_64.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.83-suprminer/suprminer-1.9.83-linux-x86_64.tar.gz"
 } else {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.82-suprminer/suprminer-neptune-1.9.82-windows-x86_64.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.83-suprminer/suprminer-neptune-1.9.83-windows-x86_64.zip"
 }
 
 # the miner runs on Turing and newer (sm_75+); ExcludeArch narrows single algorithms further
