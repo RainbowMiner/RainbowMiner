@@ -3341,54 +3341,73 @@ function Invoke-Core {
 
             # Gather mining statistics for fresh combos
 
+            # index the miners once, the first one per key wins
+            $Combo_Index = @{}
+            foreach ( $cbMiner in $AllMiners ) {
+                $Combo_Key = "$($cbMiner.BaseName)|$($cbMiner.BaseAlgorithm)|$($cbMiner.DeviceModel)"
+                if (-not $Combo_Index.ContainsKey($Combo_Key)) {$Combo_Index[$Combo_Key] = $cbMiner}
+            }
+
+            $Combo_Sums = @{}
+            $Combo_Seen = @{}
+
             foreach ( $Miner in $AllMiners ) {
                 if ($Miner.DeviceModel -ne "CPU" -and $Miner.HashRates.PSObject.Properties.Value -contains $null -and $Miner.DeviceModel -match '-') {
 
                     # synthesize a combo only if every member has a successful benchmark: a failed
                     # member (hashrate 0) would sum into a winning combo and sit idle. $null drops it below
 
-                    $ComboMembers  = [System.Collections.Generic.List[object]]::new()
-                    $ComboComplete = $true
+                    $Combo_Sums.Clear()
+                    $Combo_PowerDraw = 0
+                    $ComboComplete   = $true
 
                     foreach ($ComboDevice in @($Miner.DeviceModel -split '-')) {
-                        $cbMember = $null
-                        foreach ($cbMiner in $AllMiners) {
-                            if ($cbMiner.BaseName -eq $Miner.BaseName -and $cbMiner.BaseAlgorithm -eq $Miner.BaseAlgorithm -and $cbMiner.DeviceModel -eq $ComboDevice) {
-                                $cbMember = $cbMiner
-                                break
-                            }
-                        }
-                        if ($cbMember -eq $null -or @($cbMember.HashRates.PSObject.Properties.Value | Where-Object {-not ($_ -gt 0)}).Count) {
+                        $cbMember = $Combo_Index["$($Miner.BaseName)|$($Miner.BaseAlgorithm)|$($ComboDevice)"]
+                        if ($cbMember -eq $null) {
                             $ComboComplete = $false
                             break
                         }
-                        [void]$ComboMembers.Add($cbMember)
+                        $Combo_Algo = $null
+                        foreach ($HashProp in $cbMember.HashRates.PSObject.Properties) {
+                            $Combo_Algo = $HashProp.Name
+                            if (-not ($HashProp.Value -gt 0)) {
+                                $ComboComplete = $false
+                                break
+                            }
+                        }
+                        # a member without any hashrate entry counts as failed, too
+                        if ($Combo_Algo -eq $null) { $ComboComplete = $false }
+                        if (-not $ComboComplete) { break }
+
+                        $Combo_Seen.Clear()
+                        foreach ($HashProp in $cbMember.HashRates.PSObject.Properties) {
+                            $Combo_Algo = $HashProp.Name -replace "-.+$"
+                            if (-not $Combo_Seen.ContainsKey($Combo_Algo)) {
+                                $Combo_Seen[$Combo_Algo] = $true
+                                $Combo_Sums[$Combo_Algo] = [double]$Combo_Sums[$Combo_Algo] + [double]$HashProp.Value
+                            }
+                        }
+                        $Combo_PowerDraw += $cbMember.PowerDraw
                     }
 
                     if (-not $ComboComplete) { continue }
 
-                    $Miner.PowerDraw = 0
+                    $Miner.PowerDraw = $Combo_PowerDraw
 
-                    $ComboMembers | Foreach-Object {
-
-                        $cbMiner = $_
-
-                        $ComboHash = [PSCustomObject]@{}
-                        foreach ($HashProp in $cbMiner.HashRates.PSObject.Properties) {
-                            $ComboHash | Add-Member "$($HashProp.Name -replace "-.+$")" $HashProp.Value
-                        }
-                        $Miner.PowerDraw += $cbMiner.PowerDraw
-                        $ComboHash
-
-                    } | Measure-Object -Sum @($Miner.BaseAlgorithm -split '-') | Foreach-Object {
-                        $ComboValue = $_
-                        $Miner.HashRates.PSObject.Properties.Name | Where-Object {$_ -eq $ComboValue.Property -or $_ -match "^$($ComboValue.Property)-"} | Foreach-Object {
-                            $Miner.HashRates.$_ = $ComboValue.Sum * 1.02
-                            # we exagerate a bit to prefer combos over single miners for startup. If the combo runs less good, later, it will fall back by itself
+                    foreach ($Combo_Algo in @($Miner.BaseAlgorithm -split '-')) {
+                        if (-not $Combo_Sums.ContainsKey($Combo_Algo)) { continue }
+                        foreach ($HashName in @($Miner.HashRates.PSObject.Properties.Name)) {
+                            if ($HashName -eq $Combo_Algo -or $HashName -match "^$($Combo_Algo)-") {
+                                $Miner.HashRates.$HashName = $Combo_Sums[$Combo_Algo] * 1.02
+                                # we exagerate a bit to prefer combos over single miners for startup. If the combo runs less good, later, it will fall back by itself
+                            }
                         }
                     }
                 }
             }
+
+            $Combo_Index = $Combo_Sums = $Combo_Seen = $null
+            Remove-Variable -Name Combo_Index, Combo_Sums, Combo_Seen -ErrorAction Ignore
         }
 
         # avoid benchmarks of combo miners
