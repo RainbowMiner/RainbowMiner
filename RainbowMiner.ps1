@@ -460,7 +460,7 @@ $Session.MainWindowTitle = "RainbowMiner v$($Session.Version)"
 $Session.SetupOnly       = $SetupOnly
 $Session.LogLevel        = $LogLevel
 
-$Session.SupportedPSVersion = "7.6.10"
+$Session.SupportedPSVersion = "7.6.11"
 
 $Session.OpenCLPlatformSorting = @()
 
