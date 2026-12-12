@@ -9,6 +9,15 @@
         "divisor":  1E+18
     },
     {
+        "symbol":  "ALGO",
+        "match":  "^[A-Z2-7]{58}$",
+        "rpc":  "https://mainnet-api.algonode.cloud/v2/accounts/{w}?exclude=all",
+        "address":  "address",
+        "balance":  "amount",
+        "received":  "",
+        "divisor":  1000000
+    },
+    {
         "symbol":  "ALPH",
         "match":  "^1",
         "rpc":  "https://mainnet-backend.alephium.org/addresses/{w}/balance",
@@ -33,6 +42,15 @@
         "address":  "",
         "balance":  "#",
         "received":  "",
+        "divisor":  1
+    },
+    {
+        "symbol":  "BTXCHAIN",
+        "match":  "^btx1z",
+        "rpc":  "https://api-explorer.btxbyronbay.com/api/address/{w}/value",
+        "address":  "address",
+        "balance":  "balance_btx",
+        "received":  "received_btx",
         "divisor":  1
     },
     {
@@ -70,6 +88,17 @@
         "balance":  "balance",
         "received":  "total_received",
         "divisor":  100000000
+    },
+    {
+        "symbol":  "ETC",
+        "match":  "^0x",
+        "rpc":  "https://etc.blockscout.com/api?module=account\u0026action=balance\u0026address={w}",
+        "address":  "",
+        "balance":  "result",
+        "received":  "",
+        "divisor":  1E+18,
+        "verify":  "status",
+        "verify_value":  "1"
     },
     {
         "symbol":  "ETH",
@@ -137,12 +166,51 @@
         "divisor":  100000000
     },
     {
+        "symbol":  "PRL",
+        "match":  "^prl1",
+        "rpc":  "https://blockbook.pearlresearch.ai/api/v2/address/{w}?details=basic",
+        "address":  "address",
+        "balance":  "balance",
+        "received":  "totalReceived",
+        "divisor":  100000000
+    },
+    {
         "symbol":  "QTUM",
         "match":  "^Q",
         "rpc":  "https://qtumblockexplorer.com/api/v2/address/{w}?details=basic",
         "address":  "address",
         "balance":  "balance",
         "received":  "totalReceived",
+        "divisor":  100000000
+    },
+    {
+        "symbol":  "QUAI",
+        "match":  "^0x00",
+        "rpc":  "https://quaiscan.io/api?module=account\u0026action=balance\u0026address={w}",
+        "address":  "",
+        "balance":  "result",
+        "received":  "",
+        "divisor":  1E+18,
+        "verify":  "status",
+        "verify_value":  "1"
+    },
+    {
+        "symbol":  "QUAN",
+        "match":  "^qz",
+        "rpc":  "https://sqm.quantus.com/v1/graphql",
+        "address":  "data.account.id",
+        "balance":  "data.account.free",
+        "received":  "",
+        "divisor":  1000000000000,
+        "payload":  "{\"query\":\"query($id:String!){account:account_by_pk(id:$id){id free reserved}}\",\"variables\":{\"id\":\"{w}\"}}"
+    },
+    {
+        "symbol":  "RTM",
+        "match":  "^R",
+        "rpc":  "https://explorer.raptoreum.com/api/getaddressbalance/{w}\u0026json=true",
+        "address":  "address",
+        "balance":  "balanceSatoshis",
+        "received":  "",
         "divisor":  100000000
     },
     {
@@ -160,6 +228,24 @@
         "rpc":  "https://radiantexplorer.com/api/getbalance/{w}",
         "address":  "",
         "balance":  "#",
+        "received":  "",
+        "divisor":  1
+    },
+    {
+        "symbol":  "SCASH",
+        "match":  "^scash1",
+        "rpc":  "https://explorer.scash.network/api/explorer/address/{w}",
+        "address":  "address",
+        "balance":  "balance",
+        "received":  "received",
+        "divisor":  100000000
+    },
+    {
+        "symbol":  "TDC",
+        "match":  "^T",
+        "rpc":  "https://explorer.tidecoin.org/ext/getaddress/{w}",
+        "address":  "address",
+        "balance":  "balance",
         "received":  "",
         "divisor":  1
     },
@@ -197,6 +283,15 @@
         "address":  "id",
         "balance":  "balances",
         "received":  "",
+        "divisor":  1
+    },
+    {
+        "symbol":  "XNA",
+        "match":  "^N",
+        "rpc":  "https://explorer.neurai.org/api/address/{w}?page=1\u0026pageSize=1",
+        "address":  "address",
+        "balance":  "balance",
+        "received":  "totalReceived",
         "divisor":  1
     },
     {
