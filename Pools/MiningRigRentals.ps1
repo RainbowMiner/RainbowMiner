@@ -572,6 +572,12 @@ if ($AllRigs_Request) {
                                                 $Pool_Diff = [double]$Rental_Miner.GetDifficulty($Pool_Algorithm_Norm_With_Model)
                                             }
                                             if ($Pool_Diff) {
+                                                if ($Pool_RigStatus) {$Pool_RigStatus.lastdiff = $Pool_Diff;$Pool_RigStatus.lastdiffrental = $Rental_Id}
+                                            } elseif ($Pool_RigStatus.lastdiff -and $Pool_RigStatus.lastdiffrental -eq $Rental_Id) {
+                                                #no miner is connected right now: use the last difficulty seen for this rental
+                                                $Pool_Diff = [double]$Pool_RigStatus.lastdiff
+                                            }
+                                            if ($Pool_Diff) {
                                                 $DiffMessageTolerancyPercent_Value  = if ($Session.Config.MRRAlgorithms.$Pool_Algorithm_Norm.DiffMessageTolerancyPercent -ne $null -and $Session.Config.MRRAlgorithms.$Pool_Algorithm_Norm.DiffMessageTolerancyPercent -ne "") {$Session.Config.MRRAlgorithms.$Pool_Algorithm_Norm.DiffMessageTolerancyPercent}
                                                                                       elseif ($MRRConfig.$Worker1.DiffMessageTolerancyPercent -ne $null -and $MRRConfig.$Worker1.DiffMessageTolerancyPercent -ne "") {$MRRConfig.$Worker1.DiffMessageTolerancyPercent}
                                                                                       else {$DiffMessageTolerancyPercent}
@@ -592,9 +598,16 @@ if ($AllRigs_Request) {
                                                         Write-Log -Level Info "$($Name): No auto-extention due to renter pool difficulty $($Bad_Diff_Msg) for rental #$($_.rental_id) for $Pool_Algorithm_Norm on $Worker1"
                                                     }
                                                 }
+                                            } else {
+                                                #an unknown difficulty must not pass as a good one: no extension, check again next round
+                                                $ExtendBy = 0
+                                                $Rental_SetStatus = $false
+                                                Write-Log -Level Info "$($Name): No auto-extention, because the renter pool difficulty is unknown for rental #$($_.rental_id) for $Pool_Algorithm_Norm on $Worker1"
                                             }
                                         } catch {
-                                            Write-Log -Level Warn "$($Name): Unable to check difficulty for auto extend #$($_.rental_id): $($_.Exception.Message)"
+                                            $ExtendBy = 0
+                                            $Rental_SetStatus = $false
+                                            Write-Log -Level Warn "$($Name): Unable to check difficulty for auto extend #$($Rental_Id): $($_.Exception.Message)"
                                         }
                                     }
 
@@ -651,6 +664,7 @@ if ($AllRigs_Request) {
                                 $Pool_Diff = [double]$Rental_Miner.GetDifficulty($Pool_Algorithm_Norm_With_Model)
                             }
                             if ($Pool_Diff) {
+                                if ($Pool_RigStatus) {$Pool_RigStatus.lastdiff = $Pool_Diff;$Pool_RigStatus.lastdiffrental = $Rental_Id}
                                 if ($MRRConfig -eq $null) {
                                     $MRRConfig = Get-ConfigContent "MRR"
                                     if ($MRRConfig -eq $null) {$MRRConfig = [PSCustomObject]@{}}
