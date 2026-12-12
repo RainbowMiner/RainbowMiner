@@ -56,6 +56,9 @@ if (($Wallets | Measure-Object).Count -and (-not $Config.WalletBalances.Count -o
 
 $Wallets_Data = Get-WalletsData
 
+# a JSON number can arrive as a double (fractions on PS7, 19+ digit values rewritten by -fixbigint), whose string form may be E-notation
+$Wallet_ToDecimal = {param($v) if ($v -is [double] -or $v -is [decimal] -or $v -is [long] -or $v -is [int]) {try {[decimal]$v} catch {[decimal]0}} else {[decimal]$(if ("$($v)".Trim() -match "^[0-9\.]+$") {$v})}}
+
 foreach ($Wallet_Data in $Wallets_Data) {
     $Wallet_Symbol  = $Wallet_Data.symbol
 
@@ -95,7 +98,7 @@ foreach ($Wallet_Data in $Wallets_Data) {
             $Wallet_Received = $null
             if ($Wallet_Data.received) {
                 $Wallet_Received = Invoke-Expression "`$Request.$($Wallet_Data.received)"
-                $Wallet_Received = [decimal]$(if ("$($Wallet_Received)".Trim() -match "^[0-9\.]+$") {$Wallet_Received})
+                $Wallet_Received = & $Wallet_ToDecimal $Wallet_Received
             }
 
             $Wallet_Balance = Switch ($Wallet_Symbol) {
@@ -109,9 +112,7 @@ foreach ($Wallet_Data in $Wallets_Data) {
                         $val = $Wallet_Received
                         if ($Wallet_Data.spent) {
                             $Wallet_Spent = Invoke-Expression "`$Request.$($Wallet_Data.spent)"
-                            if ("$($Wallet_Spent)".Trim() -match "^[0-9\.]+$") {
-                                $val -= [Decimal]$Wallet_Spent
-                            }
+                            $val -= & $Wallet_ToDecimal $Wallet_Spent
                         }
                         $val
                     } else {
@@ -121,7 +122,7 @@ foreach ($Wallet_Data in $Wallets_Data) {
                 }
             }
 
-            $Wallet_Balance = [decimal]$(if ("$($Wallet_Balance)".Trim() -match "^[0-9\.]+$") {$Wallet_Balance})
+            $Wallet_Balance = & $Wallet_ToDecimal $Wallet_Balance
 
             $Info = " $($Wallet_Info.Substring(0,3))..$($Wallet_Info.Substring($Wallet_Info.Length-3,3))"
             [PSCustomObject]@{
