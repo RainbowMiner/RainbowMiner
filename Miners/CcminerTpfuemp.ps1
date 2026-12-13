@@ -42,7 +42,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "lyra2z330"; Params = "-a lyra2z330"; ExtendInterval = 2} #Lyra2z330/GXX
     [PSCustomObject]@{MainAlgorithm = "mike"; Params = "-a mike"; ExtendInterval = 3; FaultTolerance = 8} #Mike/VKAX
     [PSCustomObject]@{MainAlgorithm = "minotaurx"; Params = "-a minotaurx"; ExtendInterval = 2} #MinotaurX/AVN
-    [PSCustomObject]@{MainAlgorithm = "nebhash"; Params = "-a nebhash"; ExtendInterval = 3; ExcludePoolName = "SuprNova"} #NebHash/NEB (neb-pool/1 stratum only, SuprNova answers in classic stratum form)
+    [PSCustomObject]@{MainAlgorithm = "nebhash"; Params = "-a nebhash"; ExtendInterval = 3; ExcludePoolName = "SuprNova|HeroMiners"} #NebHash/NEB (neb-pool/1 stratum only, SuprNova and HeroMiners answer in classic stratum form)
     [PSCustomObject]@{MainAlgorithm = "neoscryptxaya"; Params = "-a neoscrypt-xaya"; ExtendInterval = 2} #NeoScryptXaya/CHI
     [PSCustomObject]@{MainAlgorithm = "odocrypt"; Params = "-a odocrypt"; ExtendInterval = 2} #Odocrypt/DGB
     [PSCustomObject]@{MainAlgorithm = "pearlhash"; Params = "-a pearlhash"; ExtendInterval = 2; ExcludePoolName = "^Pearlhash"} #PearlHash/PRL
