@@ -143,6 +143,9 @@
             SetupFields=[PSCustomObject]@{User="Enter your Luxor username to enable all coins (or leavy it empty and set your username as wallet address in pools.config.txt)";API_Key="Enter your Luxor API key (Profile Settings > Api Keys > Generate New Key)"}
             Currencies=@("ARRR","DASH","ZEC","ZEN")
         }
+        "MachEngineering" = [PSCustomObject]@{
+            Currencies=@("XMR")
+        }
         "MinerRocks" = [PSCustomObject]@{
             Currencies=@("TUBE")
         }
