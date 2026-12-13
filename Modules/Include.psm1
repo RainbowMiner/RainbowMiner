@@ -122,6 +122,7 @@ function Set-OsFlags {
         if ($IsWindows -and -not $Mini) {
             Initialize-DLLs -CSFileName "CPUID.cs"
             Initialize-DLLs -CSFileName "UserInput.cs"
+            Initialize-DLLs -CSFileName "NvApi.cs"
         }
 
         Initialize-DLLs -CSFileName "RBMToolBox.cs"

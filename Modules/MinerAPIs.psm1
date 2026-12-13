@@ -1112,6 +1112,13 @@ class Miner {
             try {
                 if ($Sleep -gt 0) {Start-Sleep -Milliseconds $Sleep}
                 if ($DeviceVendor -eq "NVIDIA") {
+                    if ($Global:IsWindows -and $NvCmd.Count) {
+                        $NvMissing = @(Get-NvApiMissingGpus)
+                        if ($NvMissing.Count) {
+                            Write-Log -Level Warn "OC $($this.Name): the NVIDIA driver does not list the GPU at bus $($NvMissing -join ', ') for overclocking any more, most likely after a driver reset of that card. Clock offsets, power and thermal limits would land on the wrong cards and are skipped until the rig is rebooted."
+                            $NvCmd.Clear()
+                        }
+                    }
                     Invoke-NvidiaSettings $NvCmd
                     if ($Global:IsLinux -or (Test-IsElevated)) {
                         # nvidia-smi output is captured (Windows direct, Linux via ocdaemon) so a refusal reaches the log.

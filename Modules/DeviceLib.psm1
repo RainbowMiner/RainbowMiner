@@ -2283,6 +2283,29 @@ function Update-DeviceVRAMReservation {
     }
 }
 
+function Get-NvApiMissingGpus {
+    # nvidiaInspector addresses a card by its position in the NvAPI GPU list, RainbowMiner hands it the
+    # nvidia-smi index. The two agree only while NvAPI lists every card: one the driver failed to recover
+    # drops out of NvAPI but stays in nvidia-smi, and every later index then lands on the next card.
+    # Returns the bus ids of the NVIDIA cards NvAPI does not list; nothing if all are there or NvAPI is unknown.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $False)]
+        $NvApiBus = $null
+    )
+    if (-not $PSBoundParameters.ContainsKey("NvApiBus")) {
+        if (-not $IsWindows) {return}
+        try {$NvApiBus = [PInvoke.Win32.NvApi]::GetBusIds()} catch {$NvApiBus = $null}
+    }
+    if ($NvApiBus -eq $null) {return}
+    $NvApiBus = @($NvApiBus | Foreach-Object {[int]$_})
+    foreach ($Device in $Global:GlobalCachedDevices) {
+        if ($Device.Type -eq "Gpu" -and $Device.Vendor -eq "NVIDIA" -and "$($Device.BusId)" -match '^([0-9A-F]+):') {
+            if ($NvApiBus -notcontains [Convert]::ToInt32($Matches[1],16)) {"$($Device.BusId)"}
+        }
+    }
+}
+
 function Invoke-NvidiaSettings {
     [CmdletBinding()]
     param(
