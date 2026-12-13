@@ -936,6 +936,35 @@
                   "label": "Enable"
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "key": "DisableOCDeviceCheck",
+              "id": "inputDisableOCDeviceCheck",
+              "label": {
+                "html": "Skip Nvidia GPU check",
+                "class": "col-sm-2 col-form-label"
+              },
+              "rowClasses": [
+                "is--ocprofiles"
+              ],
+              "colClass": "col-sm-10",
+              "help": {
+                "html": "Windows only: before clock offsets, power and thermal limits are applied, RainbowMiner checks that the Nvidia driver lists every GPU, and skips them with a warning if one is missing. Enable only if that warning appears although all cards work.",
+                "id": "inputDisableOCDeviceCheckHelp"
+              },
+              "control": "select",
+              "attrs": {},
+              "options": [
+                {
+                  "value": "0",
+                  "label": "Disable"
+                },
+                {
+                  "value": "1",
+                  "label": "Enable"
+                }
+              ]
             }
           ]
         }

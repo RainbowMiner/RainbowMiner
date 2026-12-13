@@ -18,6 +18,7 @@
     EnableOCLinuxForcePState = $true
     EnableOCLinuxAmd = $false
     EnableOCWindowsAmd = $false
+    DisableOCDeviceCheck = $false
     EnableAutoUpdate = $true
     EnableUpdateDuringPause = $true
     EnableErrorRatio = $true
