@@ -39,6 +39,8 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "ETC";   port = 1150; fee = 0.9; rpc = "etc"; region = $Pool_AllRegions}
     [PSCustomObject]@{symbol = "KAS";   port = 1206; fee = 0.9; rpc = "kaspa"; region = $Pool_AllRegions}
     [PSCustomObject]@{symbol = "XMR";   port = 1111; fee = 0.9; rpc = "monero"; region = $Pool_AllRegions}
+    [PSCustomObject]@{symbol = "NEB";   port = 1120; fee = 1.0; rpc = "neb"; region = $Pool_QtcRegions}
+    [PSCustomObject]@{symbol = "NOID";  port = 1115; fee = 1.0; rpc = "parano1d"; region = $Pool_QtcRegions}
     [PSCustomObject]@{symbol = "PRL";   port = 1200; fee = 0.0; rpc = "pearl"; region = $Pool_PearlRegions}
     [PSCustomObject]@{symbol = "QRL";   port = 1166; fee = 0.9; rpc = "qrl"; region = $Pool_AllRegions}
     [PSCustomObject]@{symbol = "QTC";   port = 1195; fee = 1.0; rpc = "qubitcoin"; region = $Pool_QtcRegions}
