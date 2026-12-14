@@ -1227,6 +1227,7 @@ function Invoke-Core {
         $API.SetDevices = $false
         $API.DeviceSelection = $null
         $API.IsVirtual = $true
+        $API.PauseMiners = [PSCustomObject]@{Pause = $false;PauseIA = $false;PauseIAOnly = $false}
         $API.APIport = $Session.Config.APIport
         $API.APIAuth = $Session.Config.APIAuth
         $API.APIport = $Session.Config.APIport
