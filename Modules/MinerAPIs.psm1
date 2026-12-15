@@ -719,6 +719,7 @@ class Miner {
         $HashRates_Count = $HashRates_Average = $HashRates_Variance = 0
 
         $Steps = if ($this.Rounds -ge 2*$Intervals) {1} else {2}
+        $Relaxed = $false
         for ($Step = 0; $HashData -and ($Step -lt $Steps); $Step++) {
             $HashRates_Counts     = [System.Collections.Generic.Dictionary[string,int]]::new()
             $HashRates_Averages   = [System.Collections.Generic.Dictionary[string,
@@ -741,7 +742,7 @@ class Miner {
                 $isAboveMin = $HashRate -gt $HashRates_Average * $MinHashRate
                 $isBelowMax = $HashRates_Average -eq 0 -or ($HashRate -lt $HashRates_Average * $MaxHashRate)
 
-                if ($hasBucket -or ($isAboveMin -and $isBelowMax)) {
+                if ($hasBucket -or ($isAboveMin -and ($Relaxed -or $isBelowMax))) {
                     $perDevice = if ($Data_Devices.Count) { $HashRate / [double]$Data_Devices.Count } else { 0.0 }
 
                     foreach ($dev in $Data_Devices) {
@@ -759,6 +760,15 @@ class Miner {
                     }
                     [void]$HashRates_Variances[$key].Add([double]$HashRate)
                 }
+            }
+
+            if ($Step -and -not $Relaxed -and -not $HashRates_Averages.Count) {
+                # no sample lies near the average: devices that start hashing one after another put it between
+                # two levels. Repeat the step without the upper bound, so the samples from the first one above
+                # the lower bound count, instead of reporting a hashrate of zero for a working miner
+                $Relaxed = $true
+                $Step--
+                continue
             }
 
             $sum = 0.0
