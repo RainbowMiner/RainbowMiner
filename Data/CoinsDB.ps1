@@ -818,6 +818,7 @@
     "TON" = [PSCustomObject]@{Algo = "SHA256ton"; Name = "TONcoin"; Symbol = "TON"}
     "TONCOIN" = [PSCustomObject]@{Algo = "SHA256ton"; Name = "TONcoin"; Symbol = "TONCOIN"}
     "TOPAZ" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Topaz"; Symbol = "TOPAZ"}
+    "TRAI" = [PSCustomObject]@{Algo = "TenQ"; Name = "Tenrai"; Symbol = "TRAI"}
     "TRAID" = [PSCustomObject]@{Algo = "NeoScrypt"; Name = "Traid"; Symbol = "TRAID"}
     "TRB" = [PSCustomObject]@{Algo = "Tellor"; Name = "Tellor"; Symbol = "TRB"}
     "TRC" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Terracoin"; Symbol = "TRC"}
