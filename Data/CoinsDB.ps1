@@ -593,6 +593,7 @@
     "NBY" = [PSCustomObject]@{Algo = "NeoScrypt"; Name = "Neobytes"; Symbol = "NBY"}
     "NEB" = [PSCustomObject]@{Algo = "NebHash"; Name = "Neural Engine Byte"; Symbol = "NEB"}
     "NEET" = [PSCustomObject]@{Algo = "Scrypt"; Name = "Neetcoin"; Symbol = "NEET"}
+    "NEMB" = [PSCustomObject]@{Algo = "EmberPow"; Name = "Nember"; Symbol = "NEMB"}
     "NENG" = [PSCustomObject]@{Algo = "Scrypt"; Name = "NewenglandCoin"; Symbol = "NENG"}
     "NEOX" = [PSCustomObject]@{Algo = "KawPOW"; Name = "Neoxa"; Symbol = "NEOX"}
     "NEVA" = [PSCustomObject]@{Algo = "Blake2s"; Name = "Nevacoin"; Symbol = "NEVA"}
