@@ -69,6 +69,7 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "RVN"    ; port = @(8888,8889)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "SVY"    ; port = @(8484,8485)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "TAPE"   ; port = @(3351)                                        ; regions = @("eu")}
+    [PSCustomObject]@{symbol = "TRAI"   ; port = @(8684,8686)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "TSC"    ; port = @(3309)                                        ; regions = @("eu")}
     [PSCustomObject]@{symbol = "VELA"   ; port = @(7601,7604)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "VTC"    ; port = @(1777,1780)                                   ; regions = @("eu")}
