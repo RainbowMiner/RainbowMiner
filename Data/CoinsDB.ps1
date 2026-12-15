@@ -802,6 +802,7 @@
     "TAPE" = [PSCustomObject]@{Algo = "Poseidon2b"; Name = "Retro Boomer"; Symbol = "TAPE"}
     "TAR" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Tar"; Symbol = "TAR"}
     "TCR" = [PSCustomObject]@{Algo = "MTPTcr"; Name = "Tecracoin"; Symbol = "TCR"}
+    "TCSH" = [PSCustomObject]@{Algo = "EquihashB3"; Name = "TCASH"; Symbol = "TCSH"}
     "TDC" = [PSCustomObject]@{Algo = "YespowerTIDE"; Name = "Tidecoin"; Symbol = "TDC"}
     "TENT" = [PSCustomObject]@{Algo = "Equihash24x5"; Name = "Tent"; Symbol = "TENT"}
     "TEO" = [PSCustomObject]@{Algo = "TEThashV1"; Name = "Trusteth Reorigin"; Symbol = "TEO"}
