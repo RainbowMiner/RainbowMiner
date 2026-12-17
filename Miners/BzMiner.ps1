@@ -17,14 +17,14 @@ $ManualUri = "https://github.com/bzminer/bzminer/releases"
 $Port = "332{0:d2}"
 $DevFee = 0.5
 $Cuda = "11.2"
-$Version = "100.97"
+$Version = "100.98"
 
 if ($IsLinux) {
     $Path = ".\Bin\GPU-BzMiner\bzminer"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v100.97-bzminer/bzminer_v100.97_linux.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v100.98-bzminer/bzminer_v100.98_linux.tar.gz"
 } else {
     $Path = ".\Bin\GPU-BzMiner\bzminer.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v100.97-bzminer/bzminer_v100.97_windows.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v100.98-bzminer/bzminer_v100.98_windows.zip"
 }
 
 $ExcludePoolName = "prohashing|miningrigrentals"
@@ -55,9 +55,11 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "kawpow";  DAG = $true; MinMemGb = 3; Params = ""; Vendor = @("AMD","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 1.0} #KawPow
     [PSCustomObject]@{MainAlgorithm = "nebhash";              MinMemGb = 2; Params = ""; Vendor = @("AMD","CPU","NVIDIA");   ExtendInterval = 2; Fee = 1.0} #NebHash/NEB
     [PSCustomObject]@{MainAlgorithm = "nexa";    DAG = $true; MinMemGb = 2; Params = ""; Vendor = @("CPU","NVIDIA");         ExtendInterval = 2; Fee = 2.0} #NexaPoW/NEXA
+    [PSCustomObject]@{MainAlgorithm = "octopus"; Algorithm = "cfx"; DAG = $true; MinMemGb = 4; Params = ""; Vendor = @("AMD","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 1.0; ExcludeCompute = @("Pascal","Volta","Turing")} #Octopus/CFX, NVIDIA Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "pearl";                MinMemGb = 2; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 2.0; ExcludePoolName = "^Pearlhash"} #PearlHash/PRL
     [PSCustomObject]@{MainAlgorithm = "quantus";              MinMemGb = 2; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 2.0} #Quantus/QUAN
     [PSCustomObject]@{MainAlgorithm = "randomx";              MinMemGb = 2; Params = ""; Vendor = @("CPU");                  ExtendInterval = 2; Fee = 1.0} #RandomX/XMR
+    [PSCustomObject]@{MainAlgorithm = "randomzecnero"; Algorithm = "zecnero"; MinMemGb = 2; Params = ""; Vendor = @("CPU"); ExtendInterval = 2; Fee = 1.0} #RandomZMR/ZMR
     [PSCustomObject]@{MainAlgorithm = "verus";                MinMemGb = 1; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 1.0} #VerusHash/VRSC
     [PSCustomObject]@{MainAlgorithm = "warthog";              MinMemGb = 2; Params = ""; Vendor = @("AMD","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 2.0; WithCPU = $true; NoCPUMining = $true} #JanusHash/WART, needs GPU and CPU together
     [PSCustomObject]@{MainAlgorithm = "x16rv2";               MinMemGb = 1; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 1.0} #X16rv2/BCBO
@@ -111,6 +113,8 @@ foreach ($Miner_Vendor in @("AMD","CPU","INTEL","NVIDIA")) {
 
             $MainAlgorithm_Norm_0 = Get-Algorithm $_.MainAlgorithm
 
+            $ExcludeCompute = $_.ExcludeCompute
+
             $CPUParams = if ($Miner_Vendor -ne "CPU") {" --cpu $(if ($_.WithCPU) {"1"} else {"0"})"}
 
             $AffinityParams = if ($Miner_Vendor -eq "CPU") {
@@ -125,7 +129,7 @@ foreach ($Miner_Vendor in @("AMD","CPU","INTEL","NVIDIA")) {
 
                 if ($Miner_Vendor -ne "CPU") {
                     $MinMemGB = if ($_.DAG) {if ($Pools.$MainAlgorithm_Norm.DagSizeMax) {$Pools.$MainAlgorithm_Norm.DagSizeMax} else {Get-EthDAGSize -CoinSymbol $Pools.$MainAlgorithm_Norm.CoinSymbol -Algorithm $MainAlgorithm_Norm_0 -Minimum $_.MinMemGb}} else {$_.MinMemGb}
-                    $Miner_Device = $Device | Where-Object {Test-VRAM $_ $MinMemGB}
+                    $Miner_Device = $Device | Where-Object {(Test-VRAM $_ $MinMemGB) -and (-not $ExcludeCompute -or $_.OpenCL.Architecture -notin $ExcludeCompute)}
                     $DisableDevices = @(Compare-Object $Device_BusId @($Miner_Device | Select-Object -ExpandProperty BusId -Unique) | Where-Object {$_.SideIndicator -eq "<="} | Foreach-Object {"!$(($_.InputObject -split ':' | Foreach-Object {[uint32]"0x$_"}) -join ':')"}) -join ','
                 } else {
                     $Miner_Device = $Device
