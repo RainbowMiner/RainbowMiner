@@ -950,6 +950,7 @@
     "XSH-Scrypt" = [PSCustomObject]@{Algo = "Scrypt"; Name = "SHIELD"; Symbol = "XSH"; Multi = $true}
     "XSH-X16s" = [PSCustomObject]@{Algo = "X16s"; Name = "SHIELD"; Symbol = "XSH"; Multi = $true}
     "XSH-X17" = [PSCustomObject]@{Algo = "X17"; Name = "SHIELD"; Symbol = "XSH"; Multi = $true}
+    "XSL" = [PSCustomObject]@{Algo = "RandomScruple"; Name = "Scruple"; Symbol = "XSL"}
     "XSPC" = [PSCustomObject]@{Algo = "C11"; Name = "Spectre"; Symbol = "XSPC"}
     "XSR" = [PSCustomObject]@{Algo = "X16r"; Name = "Sucrecoin"; Symbol = "XSR"}
     "XTA" = [PSCustomObject]@{Algo = "Cuckaroo29i"; Name = "Italo"; Symbol = "XTA"}
