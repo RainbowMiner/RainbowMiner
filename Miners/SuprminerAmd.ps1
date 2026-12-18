@@ -13,10 +13,10 @@ if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $InfoOnly) {return} # 
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "422{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.101"
+$Version = "1.9.104"
 
 $Path = ".\Bin\AMD-Suprminer\suprminer-neptune"
-$Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.101-suprminer/suprminer-1.9.101-linux-amd-x86_64.tar.gz"
+$Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.104-suprminer/suprminer-1.9.104-linux-amd-x86_64.tar.gz"
 
 # OpenCL build without CUDA: -d takes the OpenCL device index
 # Quantus: SuprNova only, the miner rejects the job format of other pools ("unsupported Quantus job algorithm")
@@ -24,6 +24,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "mercahashv2";  Params = "-a mca";       ExtendInterval = 2} #MercaHashV2/MCA
     [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
     [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2; ExcludePoolName = "^(?!.*suprnova)"} #Quantus/QUAN
+    [PSCustomObject]@{MainAlgorithm = "tenq";         Params = "-a tenrai";    ExtendInterval = 2; MinMemGb = 4} #TenQ/TRAI, about 4 GB free VRAM
 )
 
 # $Name = Get-Item $MyInvocation.MyCommand.Path | Select-Object -ExpandProperty BaseName
