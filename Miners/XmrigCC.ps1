@@ -11,7 +11,7 @@ if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $Global:DeviceCache.De
 
 $ManualUri = "https://github.com/Bendr0id/xmrigCC/releases"
 $Port = "376{0:d2}"
-$Version = "3.4.9"
+$Version = "3.5.0"
 $DevFee = 0.0
 
 $UriCuda = $null
@@ -33,7 +33,7 @@ if ($IsLinux) {
                 $DevFee = 1.0
             }
 
-            $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.4.9-xmrigcc/xmrigcc-3.4.9-{DISTROCODENAME}-armv8.7z" -replace "{DISTROCODENAME}",$distroCodename
+            $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.5.0-xmrigcc/xmrigcc-3.5.0-{DISTROCODENAME}-armv8.7z" -replace "{DISTROCODENAME}",$distroCodename
         }
     } else {
         if ($Session.LibCVersion -and $Session.LibCVersion -lt (Get-Version "2.25")) {return}
@@ -44,7 +44,7 @@ if ($IsLinux) {
             "focal"
         }
 
-        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.4.9-xmrigcc/xmrigcc-3.4.9-{DISTROCODENAME}-x64.7z" -replace "{DISTROCODENAME}",$distroCodename
+        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.5.0-xmrigcc/xmrigcc-3.5.0-{DISTROCODENAME}-x64.7z" -replace "{DISTROCODENAME}",$distroCodename
 
         $CudaData = @(
             [PSCustomObject]@{
@@ -143,7 +143,7 @@ if ($IsLinux) {
     $Executables = @("xmrigMiner")
 } else {
 
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.4.9-xmrigcc/xmrigcc-3.4.9-msvc-win64.7z"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v3.5.0-xmrigcc/xmrigcc-3.5.0-msvc-win64.7z"
 
     $CudaData = @(
         [PSCustomObject]@{
@@ -264,12 +264,13 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "kawpow5g";      DAG = $true; MinMemGb = 3;   Params = ""; ExtendInterval = 2; Vendor = @("AMD","INTEL","NVIDIA"); Algorithm = "kawpow"}
     [PSCustomObject]@{MainAlgorithm = "mike";                       MinMemGb = 1;   Params = ""; ExtendInterval = 3; Vendor = @("CPU"); FaultTolerance = 8; Algorithm = "ghostrider/mike"}
     [PSCustomObject]@{MainAlgorithm = "rx/0";                       MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("AMD","CPU","INTEL","NVIDIA")}
+    [PSCustomObject]@{MainAlgorithm = "rx/2";                       MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
     [PSCustomObject]@{MainAlgorithm = "rx/arq";                     MinMemGb = 2.0; Params = ""; ExtendInterval = 3; Vendor = @("AMD","CPU","INTEL","NVIDIA")}
     [PSCustomObject]@{MainAlgorithm = "rx/grft";                    MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("AMD","CPU","INTEL","NVIDIA")} #CUDA Plugin v6.12.0 doesn't support GRFT, v6.15.0 has memory bug
     [PSCustomObject]@{MainAlgorithm = "rx/scash";                   MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
     [PSCustomObject]@{MainAlgorithm = "rx/sfx";                     MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("AMD","CPU","INTEL","NVIDIA")}
-    [PSCustomObject]@{MainAlgorithm = "rx/tuske";                   MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
-    [PSCustomObject]@{MainAlgorithm = "rx/vrl";                     MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
+    #[PSCustomObject]@{MainAlgorithm = "rx/tuske";                   MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
+    #[PSCustomObject]@{MainAlgorithm = "rx/vrl";                     MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
     [PSCustomObject]@{MainAlgorithm = "rx/wow";                     MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("AMD","CPU","INTEL","NVIDIA")}
     [PSCustomObject]@{MainAlgorithm = "rx/xdag";                    MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
     [PSCustomObject]@{MainAlgorithm = "rx/xeq";                     MinMemGb = 2.0; Params = ""; ExtendInterval = 2; Vendor = @("CPU")}
