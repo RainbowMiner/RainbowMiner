@@ -12,19 +12,31 @@ if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $Global:DeviceCache.De
 
 $ManualURI = "https://github.com/sp-hash/TeamBlackMiner"
 $Port = "365{0:d2}"
-$Version = "2.50"
+$Version = "2.51"
 
 if ($IsLinux) {
     $Path     = ".\Bin\GPU-Teamblack\TBMiner"
     $DatFile = "$env:HOME/.vertcoin/verthash.dat"
 
-    $UriCuda = @(
-        [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.50-teamblack/TeamBlackMiner_2_50_Ubuntu_22_04_Cuda_12_9.tar.gz"
-            Cuda = "12.9"
-            Linux = "Ubuntu 22.04"
-        }
-    )
+    # the Ubuntu 22.04 build of 2.50 needs glibc 2.34, the Ubuntu 24.04 build of 2.51 glibc 2.38
+    if ($Session.LibCVersion -and $Session.LibCVersion -lt (Get-Version "2.34")) {return}
+
+    if ($Session.LibCVersion -and $Session.LibCVersion -ge (Get-Version "2.38")) {
+        $UriCuda = @(
+            [PSCustomObject]@{
+                Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.51-teamblack/TeamBlackMiner_2_51_Ubuntu_24_04_Cuda_12_9.tar.gz"
+                Cuda = "12.9"
+            }
+        )
+    } else {
+        $UriCuda = @(
+            [PSCustomObject]@{
+                Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.50-teamblack/TeamBlackMiner_2_50_Ubuntu_22_04_Cuda_12_9.tar.gz"
+                Cuda = "12.9"
+                Version = "2.50"
+            }
+        )
+    }
 } else {
     $Path     = ".\Bin\GPU-Teamblack\TBMiner.exe"
 
@@ -32,7 +44,7 @@ if ($IsLinux) {
 
     $UriCuda = @(
         [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.50-teamblack/TeamBlackMiner_2_50_cuda_12.9.7z"
+            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v2.51-teamblack/TeamBlackMiner_2_51_cuda_12.9.7z"
             Cuda = "12.9"
         }
     )
@@ -78,11 +90,6 @@ if ($InfoOnly) {
         Commands  = $Commands
     }
     return
-}
-
-if ($IsLinux) {
-    $UriX = $UriCuda | Where-Object {$_.Linux -eq $Session.LinuxDistroInfo.distroInfo}
-    $UriCuda = @(if ($UriX) {$UriX} else {$UriCuda[-1]})
 }
 
 $Cuda = $null
