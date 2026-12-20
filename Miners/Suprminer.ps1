@@ -14,6 +14,7 @@ $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
 $DevFee = 0.0
 $Version = "1.9.108"
+$Cuda = "13.0"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
@@ -49,6 +50,9 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "tip5npt";      Params = "-a npt";       ExtendInterval = 2; ExcludeArch = @("Turing")} #Tip5Npt/NPT, Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "tip5xnt";      Params = "-a xnt";       ExtendInterval = 2; ExcludeArch = @("Turing"); MinMemGb = 10} #Tip5Xnt/XNT, Ampere and newer, 12 GB+ cards
 )
+
+# the CUDA 13 builds need NVIDIA driver 580 or newer
+if (-not $InfoOnly -and -not (Confirm-Cuda -ActualVersion $Session.Config.CUDAVersion -RequiredVersion $Cuda -Warning $Name)) {return}
 
 # $Name = Get-Item $MyInvocation.MyCommand.Path | Select-Object -ExpandProperty BaseName
 
