@@ -676,6 +676,7 @@
     "PMEER" = [PSCustomObject]@{Algo = "Cuckaroom29"; Name = "Qitmeer"; Symbol = "PMEER"}
     "POLY" = [PSCustomObject]@{Algo = "Polytimos"; Name = "Polytimos"; Symbol = "POLY"}
     "POM" = [PSCustomObject]@{Algo = "Ethash"; Name = "ProofOfMemes"; Symbol = "POM"}
+    "POWM" = [PSCustomObject]@{Algo = "MachinaHash"; Name = "PowMachina"; Symbol = "POWM"}
     "PPC" = [PSCustomObject]@{Algo = "SHA256d"; Name = "Peercoin"; Symbol = "PPC"}
     "PRIV" = [PSCustomObject]@{Algo = "Yespower"; Name = "Privcy"; Symbol = "PRIV"}
     "PRKL" = [PSCustomObject]@{Algo = "Ethash"; Name = "Perkle"; Symbol = "PRKL"}
