@@ -14,12 +14,14 @@ $Request = [PSCustomObject]@{}
 
 try {
     $Request = Invoke-RestMethodAsync "https://pearlhash.xyz/api/account/$($Pool_Wallet)" -delay 100 -cycletime ($Config.BalanceUpdateMinutes*60) -fixbigint
-    if (-not $Request.balance_transactions) {
+    if (-not $Request.balance_transactions -and $null -eq $Request.pending_rewards.total_pending_prl -and $null -eq $Request.pending_rewards.total_pending) {
         Write-Log -Level Info "Pool Balance API ($Name) for $($Pool_Currency) returned nothing. "
     } else {
-        $balance = ($Request.balance_transactions | Measure-Object -Sum -Property amount).Sum
-        $paid    = -($Request.balance_transactions | Where-Object {$_.amount -lt 0} | Measure-Object -Sum -Property amount).Sum
-        $pending = $Request.pending_rewards.total_pending
+        # Current API labels entries by coin; historical entries may omit coin_type.
+        $Transactions = @($Request.balance_transactions | Where-Object {-not $_.coin_type -or $_.coin_type -in @("pearl","PRL")})
+        $balance = ($Transactions | Measure-Object -Sum -Property amount).Sum
+        $paid    = -($Transactions | Where-Object {$_.amount -lt 0} | Measure-Object -Sum -Property amount).Sum
+        $pending = if ($null -ne $Request.pending_rewards.total_pending_prl) {$Request.pending_rewards.total_pending_prl} else {$Request.pending_rewards.total_pending}
         [PSCustomObject]@{
             Caption     = "$($Name) ($Pool_Currency)"
 			BaseName    = $Name
