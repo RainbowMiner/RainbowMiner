@@ -7015,6 +7015,45 @@ function Update-ActiveMiners {
     }
 }
 
+function Update-MissingHnoRates {
+    param($Symbols, $PrimarySymbols)
+
+    # Refresh only rates this fallback supplied; never overwrite a valid primary rate.
+    if ($null -eq $Script:HnoFallbackCurrencies) {$Script:HnoFallbackCurrencies = @{}}
+    foreach ($Currency in @($Script:HnoFallbackCurrencies.Keys)) {
+        if ($Currency -in $PrimarySymbols) {[void]$Script:HnoFallbackCurrencies.Remove($Currency)}
+        else {[void]$Global:Rates.Remove($Currency)}
+    }
+    if (-not ($Global:Rates.USD -gt 0)) {return}
+    $Missing = @($Symbols | Where-Object {$_ -and -not ($Global:Rates[$_] -gt 0)} | Select-Object -Unique)
+    if (-not $Missing.Count) {return}
+
+    # Same URL/cache job and interval as Pools/WhatToMine.ps1 (no extra price provider).
+    try {
+        $Url = "https://api.rbminer.net/data/hashrateno.json"
+        $Rows = @(Invoke-RestMethodAsync $Url -tag "WhatToMine" -cycletime 240)
+        if ($Rows.Count -lt 10) {return}
+        # Async quickstart can stamp LastCacheWrite on an old cached response; use actual file time.
+        $CacheKey = Get-MD5Hash "$($Url)$(Get-HashtableAsJson $null)$(Get-HashtableAsJson $null)"
+        $Cache = Get-Item -LiteralPath ".\Cache\$CacheKey.asy" -ErrorAction SilentlyContinue
+        if (-not $Cache -or $Cache.LastWriteTimeUtc -lt (Get-Date).ToUniversalTime().AddMinutes(-15) -or $Cache.LastWriteTimeUtc -gt (Get-Date).ToUniversalTime().AddMinutes(5)) {return}
+        foreach ($Currency in $Missing) {
+            $Coin = Get-Coin $Currency
+            if (-not $Coin -or -not $Coin.Algo) {continue}
+            $Match = @($Rows | Where-Object {$_.coin -eq $Currency -and (Get-Algorithm $_.algo -CoinSymbol $Currency) -eq $Coin.Algo})
+            if ($Match.Count -ne 1) {continue}
+            $Value = [double]$Match[0].price
+            if ($Value -gt 0 -and -not [double]::IsNaN($Value) -and -not [double]::IsInfinity($Value)) {
+                $SatPrice = $Value / [double]$Global:Rates.USD * 1e8
+                if ($SatPrice -gt 0 -and -not [double]::IsInfinity($SatPrice) -and -not [double]::IsNaN($SatPrice)) {
+                    $null = Get-LastSatPrice $Currency $SatPrice
+                    if ($Global:Rates[$Currency] -gt 0) {$Script:HnoFallbackCurrencies[$Currency] = $true}
+                }
+            }
+        }
+    } catch {Write-Log -Level Info "Existing Hashrate.no rate fallback unavailable."}
+}
+
 function Update-Rates {
     [CmdletBinding()]
     param(
@@ -7053,6 +7092,7 @@ function Update-Rates {
 
     Compare-Object @($WCSymbols) @($Global:Rates.Keys) -IncludeEqual -ExcludeDifferent | Select-Object -ExpandProperty InputObject | Foreach-Object {$Global:Rates[$_] = [Math]::Round($Global:Rates[$_],3)}
 
+    $RatesAPI = $null
     if ($Session.GetTicker.Count -gt 0) {
         try {
             $SymbolStr = "$(($Session.GetTicker.ToArray() | Sort-Object) -join ',')".ToUpper()
@@ -7070,6 +7110,9 @@ function Update-Rates {
             Write-Log "api.rbminer.net/cmc API for $($SymbolStr) has failed. "
         }
     }
+    $PrimarySymbols = @($NewRates.Keys | Where-Object {$NewRates[$_] -gt 0})
+    if ($RatesAPI.status -and $RatesAPI.data) {$PrimarySymbols += @($RatesAPI.data.PSObject.Properties | Where-Object {$_.Value -gt 0} | Select-Object -ExpandProperty Name)}
+    Update-MissingHnoRates $GetSymbols $PrimarySymbols
 }
 
 #
