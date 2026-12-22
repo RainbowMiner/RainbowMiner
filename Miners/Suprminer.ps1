@@ -13,15 +13,15 @@ if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return}
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.109"
+$Version = "1.9.112"
 $Cuda = "13.0"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.109-suprminer/suprminer-1.9.109-linux-x86_64.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.112-suprminer/suprminer-1.9.112-linux-x86_64.tar.gz"
 } else {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.109-suprminer/suprminer-neptune-1.9.109-windows-x86_64.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.112-suprminer/suprminer-neptune-1.9.112-windows-x86_64.zip"
 }
 
 # the miner runs on Turing and newer (sm_75+); IncludeArch adds older architectures to single algorithms,
@@ -36,6 +36,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
     [PSCustomObject]@{MainAlgorithm = "gapsearch";    Params = "-a gap";       ExtendInterval = 2} #GapSearch/GAP
     [PSCustomObject]@{MainAlgorithm = "groestl";      Params = "-a groestl";   ExtendInterval = 2; LinuxOnly = $true} #Groestl/GRS
+    [PSCustomObject]@{MainAlgorithm = "machinahash";  Params = "-a powm";      ExtendInterval = 2} #MachinaHash/POWM, GPU lane
     [PSCustomObject]@{MainAlgorithm = "mercahashv2";  Params = "-a mca";       ExtendInterval = 2} #MercaHashV2/MCA
     [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
     [PSCustomObject]@{MainAlgorithm = "neoscrypt";    Params = "-a neoscrypt"; ExtendInterval = 2; LinuxOnly = $true} #NeoScrypt/PXC
@@ -45,7 +46,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2; ExcludePoolName = "^(?!.*suprnova)"} #Quantus/QUAN
     [PSCustomObject]@{MainAlgorithm = "qubit";        Params = "-a qubit";     ExtendInterval = 2; LinuxOnly = $true} #Qubit/DGB
     [PSCustomObject]@{MainAlgorithm = "sha256mem";    Params = "-a sha256mem"; ExtendInterval = 2} #SHA256mem/FAIR
-    [PSCustomObject]@{MainAlgorithm = "tenq";         Params = "-a tenrai";    ExtendInterval = 2; MinMemGb = 4; IncludeArch = @("Pascal")} #TenQ/TRAI, about 4 GB free VRAM, Pascal and newer
+    [PSCustomObject]@{MainAlgorithm = "tenq";         Params = "-a tenrai";    ExtendInterval = 2; MinMemGb = 4; IncludeArch = @("Pascal","Volta")} #TenQ/TRAI, about 4 GB free VRAM, Pascal and newer
     [PSCustomObject]@{MainAlgorithm = "smw";          Params = "-a svy";       ExtendInterval = 2; ExcludeArch = @("Turing")} #SMW/SVY, Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "tip5npt";      Params = "-a npt";       ExtendInterval = 2; ExcludeArch = @("Turing")} #Tip5Npt/NPT, Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "tip5xnt";      Params = "-a xnt";       ExtendInterval = 2; ExcludeArch = @("Turing"); MinMemGb = 10} #Tip5Xnt/XNT, Ampere and newer, 12 GB+ cards
