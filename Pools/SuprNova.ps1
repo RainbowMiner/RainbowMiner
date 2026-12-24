@@ -43,6 +43,8 @@ $Pools_Region_Stratums = @{
 $Pool_Regions = @("eu","us-west","us-east","asia")
 $Pool_Regions | Foreach-Object {$Pool_RegionsTable.$_ = Get-Region $_}
 
+# A coin with several mining lanes has one row per lane: algo overrides the algorithm of
+# the coin, hashrate names the poolStats field that holds the hashrate of that lane.
 $Pools_Data = @(
     [PSCustomObject]@{symbol = "BC3"    ; port = @(7701,7704)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "BLOZ"   ; port = @(7304)                                        ; regions = @("eu")}
@@ -59,7 +61,8 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "NEB"    ; port = @(7801,7804)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "NOID"   ; port = @(3337)                                        ; regions = @("eu","us-east")}
     [PSCustomObject]@{symbol = "NPT"    ; port = @(6453,6456)                                   ; regions = @("eu")}
-    [PSCustomObject]@{symbol = "POWM"   ; port = @(7712,7714)                                   ; regions = @("eu")}
+    [PSCustomObject]@{symbol = "POWM"   ; port = @(7712,7714)                                   ; regions = @("eu"); algo = "MachinaHash"}
+    [PSCustomObject]@{symbol = "POWM"   ; port = @(7711,7714)                                   ; regions = @("eu"); algo = "RandomMachina"; hashrate = "poolHashrateC"}
     [PSCustomObject]@{symbol = "PXC"    ; port = @(2026,2027)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "QTC"    ; port = @(5555,5557)                                   ; regions = @("eu","us-east","asia")}
     [PSCustomObject]@{symbol = "QUAN"   ; port = @(7072,7074)                                   ; regions = @("eu")}
@@ -103,7 +106,7 @@ $Pool_Request.pools | Where-Object {-not $_.coming_soon} | ForEach-Object {
     $Pool_Currency = $Pool_Coin.Symbol
     $Pool_Algorithm_Norm = $Pool_Coin.Algo
 
-    if (-not ($Pool_Data = $Pools_Data | Where-Object {$_.symbol -eq $Pool_Currency})) {
+    if (-not ($Pool_DataRows = @($Pools_Data | Where-Object {$_.symbol -eq $Pool_Currency}))) {
         Write-Log -Level Warn "Pool $($Name): missing coindata $($Pool_Currency)"
         return
     }
@@ -113,6 +116,7 @@ $Pool_Request.pools | Where-Object {-not $_.coming_soon} | ForEach-Object {
     $Pool_Hashrate = $_.stats.hashrate.pool
     $Pool_Workers  = $_.stats.workers
     $Pool_TSL      = $null
+    $Pool_SubRequest = $null
 
     if (-not $InfoOnly -and $_.urls.api) {
         try {
@@ -127,48 +131,53 @@ $Pool_Request.pools | Where-Object {-not $_.coming_soon} | ForEach-Object {
         }
     }
 
-    foreach ($Pool_Region in $Pool_Data.regions) {
-        $Pool_Stratum = "$(if ($Pools_Region_Stratums[$Pool_Region]) {$Pools_Region_Stratums[$Pool_Region]} else {$_.id}).suprnova.cc"
-        $Pool_SSL = $false
-        foreach ($Port in @($Pool_Data.port | Select-Object)) {
-            [PSCustomObject]@{
-                Algorithm     = $Pool_Algorithm_Norm
-                Algorithm0    = $Pool_Algorithm_Norm
-                CoinName      = $Pool_Coin.Name
-                CoinSymbol    = $Pool_Currency 
-                Currency      = $Pool_Currency
-                Price         = 0
-                StablePrice   = 0
-                MarginOfError = 0
-                Protocol      = if ($Pool_SSL) {"ssl"} else {"stratum+tcp"}
-                Host          = $Pool_Stratum
-                Port          = if ($Port.CPU) {$Port.CPU} else {$Port}
-                Ports         = if ($Port.CPU) {$Port} else {$null}
-                User          = "$($Wallets.$Pool_Currency).{workername:$Worker}"
-                Pass          = "x"
-                Region        = $Pool_RegionsTable[$Pool_Region]
-                SSL           = $Pool_SSL
-                Updated       = (Get-Date).ToUniversalTime()
-                PoolFee       = $Pool_Fee
-                Workers       = $Pool_Workers
-                Hashrate      = $Pool_Hashrate
-                DataWindow    = $DataWindow
-                TSL           = $Pool_TSL
-                WTM           = $true
-                EthMode       = $Pool_EthProxy
-                Name          = $Name
-                Penalty       = 0
-                PenaltyFactor = 1
-                Disabled      = $false
-                HasMinerExclusions = $false
-                Price_0       = 0.0
-                Price_Bias    = 0.0
-                Price_Unbias  = 0.0
-                Wallet        = $Wallets.$Pool_Currency
-                Worker        = "{workername:$Worker}"
-                Email         = $Email
+    foreach ($Pool_Data in $Pool_DataRows) {
+        $Pool_Data_Algorithm = if ($Pool_Data.algo) {$Pool_Data.algo} else {$Pool_Algorithm_Norm}
+        $Pool_Data_Hashrate  = if ($Pool_Data.hashrate) {$Pool_SubRequest.pool.poolStats."$($Pool_Data.hashrate)"} else {$Pool_Hashrate}
+
+        foreach ($Pool_Region in $Pool_Data.regions) {
+            $Pool_Stratum = "$(if ($Pools_Region_Stratums[$Pool_Region]) {$Pools_Region_Stratums[$Pool_Region]} else {$_.id}).suprnova.cc"
+            $Pool_SSL = $false
+            foreach ($Port in @($Pool_Data.port | Select-Object)) {
+                [PSCustomObject]@{
+                    Algorithm     = $Pool_Data_Algorithm
+                    Algorithm0    = $Pool_Data_Algorithm
+                    CoinName      = $Pool_Coin.Name
+                    CoinSymbol    = $Pool_Currency 
+                    Currency      = $Pool_Currency
+                    Price         = 0
+                    StablePrice   = 0
+                    MarginOfError = 0
+                    Protocol      = if ($Pool_SSL) {"ssl"} else {"stratum+tcp"}
+                    Host          = $Pool_Stratum
+                    Port          = if ($Port.CPU) {$Port.CPU} else {$Port}
+                    Ports         = if ($Port.CPU) {$Port} else {$null}
+                    User          = "$($Wallets.$Pool_Currency).{workername:$Worker}"
+                    Pass          = "x"
+                    Region        = $Pool_RegionsTable[$Pool_Region]
+                    SSL           = $Pool_SSL
+                    Updated       = (Get-Date).ToUniversalTime()
+                    PoolFee       = $Pool_Fee
+                    Workers       = $Pool_Workers
+                    Hashrate      = $Pool_Data_Hashrate
+                    DataWindow    = $DataWindow
+                    TSL           = $Pool_TSL
+                    WTM           = $true
+                    EthMode       = $Pool_EthProxy
+                    Name          = $Name
+                    Penalty       = 0
+                    PenaltyFactor = 1
+                    Disabled      = $false
+                    HasMinerExclusions = $false
+                    Price_0       = 0.0
+                    Price_Bias    = 0.0
+                    Price_Unbias  = 0.0
+                    Wallet        = $Wallets.$Pool_Currency
+                    Worker        = "{workername:$Worker}"
+                    Email         = $Email
+                }
+                $Pool_SSL = $true
             }
-            $Pool_SSL = $true
         }
     }
 }
