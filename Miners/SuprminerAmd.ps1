@@ -21,7 +21,7 @@ $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.11
 # OpenCL build without CUDA: -d takes the OpenCL device index
 # Quantus: SuprNova only, the miner rejects the job format of other pools ("unsupported Quantus job algorithm")
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "machinahash";  Params = "-a powm";      ExtendInterval = 2} #MachinaHash/POWM, GPU lane
+    [PSCustomObject]@{MainAlgorithm = "machinahash";  Params = "-a powm";      ExtendInterval = 2; MinMemGb = 2} #MachinaHash/POWM, GPU lane, about 2 GB free VRAM
     [PSCustomObject]@{MainAlgorithm = "mercahashv2";  Params = "-a mca";       ExtendInterval = 2} #MercaHashV2/MCA
     [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
     [PSCustomObject]@{MainAlgorithm = "quantus";      Params = "-a quantus";   ExtendInterval = 2; ExcludePoolName = "^(?!.*suprnova)"} #Quantus/QUAN
@@ -34,6 +34,7 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Vendor = "AMD"
     SuffixMode = "Keys"
     FirstPerCmd = $true
+    PerEntryVRAM = $true
     UseExcludePool = $true
     NeedsPlatformId = $true
     DevIdProp = "Type_PlatformId_Index"
