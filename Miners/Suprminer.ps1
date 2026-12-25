@@ -13,15 +13,15 @@ if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return}
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.116"
+$Version = "1.9.117"
 $Cuda = "13.0"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.116-suprminer/suprminer-1.9.116-linux-x86_64.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.117-suprminer/suprminer-1.9.117-linux-x86_64.tar.gz"
 } else {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.116-suprminer/suprminer-neptune-1.9.116-windows-x86_64.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.117-suprminer/suprminer-neptune-1.9.117-windows-x86_64.zip"
 }
 
 # the miner runs on Turing and newer (sm_75+); IncludeArch adds older architectures to single algorithms,
@@ -36,7 +36,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
     [PSCustomObject]@{MainAlgorithm = "gapsearch";    Params = "-a gap";       ExtendInterval = 2} #GapSearch/GAP
     [PSCustomObject]@{MainAlgorithm = "groestl";      Params = "-a groestl";   ExtendInterval = 2; LinuxOnly = $true} #Groestl/GRS
-    [PSCustomObject]@{MainAlgorithm = "machinahash";  Params = "-a powm";      ExtendInterval = 2; MinMemGb = 2} #MachinaHash/POWM, GPU lane, about 2 GB free VRAM
+    [PSCustomObject]@{MainAlgorithm = "machinahash";  Params = "-a powm";      ExtendInterval = 2; MinMemGb = 2; IncludeArch = @("Pascal","Volta")} #MachinaHash/POWM, GPU lane, about 2 GB free VRAM, Pascal and newer
     [PSCustomObject]@{MainAlgorithm = "mercahashv2";  Params = "-a mca";       ExtendInterval = 2} #MercaHashV2/MCA
     [PSCustomObject]@{MainAlgorithm = "nebhash";      Params = "-a neb";       ExtendInterval = 3} #NebHash/NEB
     [PSCustomObject]@{MainAlgorithm = "neoscrypt";    Params = "-a neoscrypt"; ExtendInterval = 2; LinuxOnly = $true} #NeoScrypt/PXC
