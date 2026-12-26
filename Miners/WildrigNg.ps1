@@ -14,18 +14,19 @@ $ManualUri = "https://github.com/andru-kun/wildrig-ng"
 $Port = "421{0:d2}"
 $DevFee = 0.00
 $Cuda = "11.0"
-$Version = "1.0.0u"
+$Version = "1.0.16"
 
 if ($IsLinux) {
     $Path = ".\Bin\GPU-WildrigNg\wildrig-ng"
     if ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUInfo.Features.ARM) {
+        $Version = "1.0.0u" # upstream ships no current aarch64 build
         $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.0u-wildrigng/wildrig-ng-linux-aarch64-1.0.0u.tar.gz"
     } else {
-        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.0u-wildrigng/wildrig-ng-linux-1.0.0u.tar.gz"
+        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.16-wildrigng/wildrig-ng-linux-1.0.16.tar.gz"
     }
 } else {
     $Path = ".\Bin\GPU-WildrigNg\wildrig-ng.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.0u-wildrigng/wildrig-ng-windows-1.0.0u.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.16-wildrigng/wildrig-ng-windows-1.0.16.zip"
 }
 
 # successor of wildrig-multi: NVIDIA Pascal+, AMD GCN4+ (GCN2/3 for kawpow and progpowz only),
@@ -37,6 +38,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "kawpow3g";    DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludePoolName = "unMineable"; Algorithm = "kawpow"} #KawPOW
     [PSCustomObject]@{MainAlgorithm = "kawpow4g";    DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludePoolName = "unMineable"; Algorithm = "kawpow"} #KawPOW
     [PSCustomObject]@{MainAlgorithm = "kawpow5g";    DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludePoolName = "unMineable"; Algorithm = "kawpow"} #KawPOW
+    [PSCustomObject]@{MainAlgorithm = "nebhash";                                Vendor = @("AMD","NVIDIA");         Params = ""; ExtendInterval = 3; DevFee = 2.00; ExcludeAmdCapability = "GCN[123]"; MaxRejects = 20; Version = "1.0.16"} #NebHash/NEB, NVIDIA Pascal+ (except Tesla P100), downloads its dataset itself
     [PSCustomObject]@{MainAlgorithm = "nexapow";     DAG = $true;               Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludeAmdCapability = "GCN[123]"; ExcludeNvCompute = "Pascal"} #NexaPow/NEXA - hangs on Pascal
     [PSCustomObject]@{MainAlgorithm = "octopus";     DAG = $true; MinMemGb = 4; Vendor = @("NVIDIA");               Params = ""; ExtendInterval = 3; DevFee = 0.00} #Octopus/CFX
     [PSCustomObject]@{MainAlgorithm = "pearlhash";                              Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; DevFee = 0.00; ExcludePoolName = "BaikalMine|F2pool|HeroMiners|K1Pool|K1PoolSolo|Kryptex|KryptexSolo|LuckyPool|Mining4people|RPlant|RPlantSolo|SuprNova|unMineable"; AmdCompute = "RDNA"} #Pearlhash/PRL, NVIDIA Pascal+ (except Tesla P100), AMD RDNA1-4, Intel Arc
@@ -46,6 +48,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "quantus";                                Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 2; DevFee = 2.00; ExcludeAmdCapability = "GCN[123]"} #Quantus/QUAN
     [PSCustomObject]@{MainAlgorithm = "sha256d";                                Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; DevFee = 0.00; ExcludeAmdCapability = "GCN[123]"; NeverProfitable = $true} #SHA256d/BTC
     [PSCustomObject]@{MainAlgorithm = "xelishashv3";                            Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 3; DevFee = 1.00; ExcludeAmdCapability = "GCN[123]"; ExcludePoolName = "unMineable"} #XelisHashV3/XEL - unMineable sends "xel/3" jobs, the miner wants "xel/v3"
+    [PSCustomObject]@{MainAlgorithm = "z0";                                     Vendor = @("AMD","INTEL","NVIDIA"); Params = ""; ExtendInterval = 2; DevFee = 2.00; ExcludeAmdCapability = "GCN[123]"; Version = "1.0.16"} #Z0/z0 Network, runs on the quantus kernels
 )
 
 # $Name = Get-Item $MyInvocation.MyCommand.Path | Select-Object -ExpandProperty BaseName
@@ -151,7 +154,7 @@ foreach ($Miner_Vendor in @("AMD","INTEL","NVIDIA")) {
                         DeviceName     = $Miner_Device.Name
                         DeviceModel    = $Miner_Model
                         Path           = $Path
-                        Arguments      = "--api-port `$mport -a $($Algorithm) -o stratum+$(if ($Pools.$Algorithm_Norm.SSL) {"ssl"} else {"tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User -replace "^nexa:")$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"})$($Worker) --pool-retries 4 --pool-retry-pause 5 --pool-max-rejects 10 --gpu-list $($DeviceIDsAll) $($DeviceParams) --gpu-temp-limit 95 --ui-plain --no-watchdog $($_.Params)"
+                        Arguments      = "--api-port `$mport -a $($Algorithm) -o stratum+$(if ($Pools.$Algorithm_Norm.SSL) {"ssl"} else {"tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User -replace "^nexa:")$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"})$($Worker) --pool-retries 4 --pool-retry-pause 5 --pool-max-rejects $(if ($_.MaxRejects) {$_.MaxRejects} else {10}) --gpu-list $($DeviceIDsAll) $($DeviceParams) --gpu-temp-limit 95 --ui-plain --no-watchdog $($_.Params)"
                         HashRates      = [PSCustomObject]@{$Algorithm_Norm = $Global:StatsCache."$($Miner_Name)_$($Algorithm_Norm_0)_HashRate"."$(if ($_.HashrateDuration){$_.HashrateDuration}else{"Week"})"}
                         API            = "Xmrig"
                         Port           = $Miner_Port
