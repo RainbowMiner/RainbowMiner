@@ -695,6 +695,7 @@
     "PYRK-X11" = [PSCustomObject]@{Algo = "X11"; Name = "Pyrk"; Symbol = "PYRK"; Multi = $true}
     "PYRK-Yespower" = [PSCustomObject]@{Algo = "Yespower"; Name = "Pyrk"; Symbol = "PYRK"; Multi = $true}
     "QBC" = [PSCustomObject]@{Algo = "RandomX"; Name = "QbitCoin"; Symbol = "QBC"}
+    "QBQ" = [PSCustomObject]@{Algo = "KryptoHash"; Name = "QCoin"; Symbol = "QBQ"}
     "QBS" = [PSCustomObject]@{Algo = "X16s"; Name = "Qbase"; Symbol = "QBS"}
     "QIE" = [PSCustomObject]@{Algo = "Ethash"; Name = "QiBlockchain"; Symbol = "QIE"}
     "QKC" = [PSCustomObject]@{Algo = "Ethash"; Name = "QuarkChain"; Symbol = "QKC"}
