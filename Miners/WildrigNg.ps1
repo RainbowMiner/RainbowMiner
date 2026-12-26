@@ -19,8 +19,8 @@ $Version = "1.0.16"
 if ($IsLinux) {
     $Path = ".\Bin\GPU-WildrigNg\wildrig-ng"
     if ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUInfo.Features.ARM) {
-        $Version = "1.0.0u" # upstream ships no current aarch64 build
-        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.0u-wildrigng/wildrig-ng-linux-aarch64-1.0.0u.tar.gz"
+        $Version = "1.0.8" # last upstream aarch64 build
+        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.8-wildrigng/wildrig-ng-linux-aarch64-1.0.8.tar.gz"
     } else {
         $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.16-wildrigng/wildrig-ng-linux-1.0.16.tar.gz"
     }
