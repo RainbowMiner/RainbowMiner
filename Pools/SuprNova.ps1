@@ -64,6 +64,7 @@ $Pools_Data = @(
     [PSCustomObject]@{symbol = "POWM"   ; port = @(7712,7714)                                   ; regions = @("eu"); algo = "MachinaHash"}
     [PSCustomObject]@{symbol = "POWM"   ; port = @(7711,7714)                                   ; regions = @("eu"); algo = "RandomMachina"; hashrate = "poolHashrateC"}
     [PSCustomObject]@{symbol = "PXC"    ; port = @(2026,2027)                                   ; regions = @("eu")}
+    [PSCustomObject]@{symbol = "QBQ"    ; port = @(8984,8986)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "QTC"    ; port = @(5555,5557)                                   ; regions = @("eu","us-east","asia")}
     [PSCustomObject]@{symbol = "QUAN"   ; port = @(7072,7074)                                   ; regions = @("eu")}
     [PSCustomObject]@{symbol = "PRL"    ; port = @(3373,3374)                                   ; regions = @("eu","us-east","asia")}
