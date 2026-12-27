@@ -57,7 +57,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "nexa";    DAG = $true; MinMemGb = 2; Params = ""; Vendor = @("CPU","NVIDIA");         ExtendInterval = 2; Fee = 2.0} #NexaPoW/NEXA
     [PSCustomObject]@{MainAlgorithm = "octopus"; Algorithm = "cfx"; DAG = $true; MinMemGb = 4; Params = ""; Vendor = @("AMD","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 1.0; ExcludeCompute = @("Pascal","Volta","Turing")} #Octopus/CFX, NVIDIA Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "pearl";                MinMemGb = 2; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 2.0; ExcludePoolName = "^Pearlhash"} #PearlHash/PRL
-    [PSCustomObject]@{MainAlgorithm = "quantus";              MinMemGb = 2; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 2.0} #Quantus/QUAN
+    [PSCustomObject]@{MainAlgorithm = "quantus";              MinMemGb = 2; Params = ""; Vendor = @("AMD","CPU","INTEL","NVIDIA"); ExtendInterval = 2; Fee = 2.0; ExcludeCompute = @("Pascal")} #Quantus/QUAN, no working implementation for NVIDIA Pascal
     [PSCustomObject]@{MainAlgorithm = "randomx";              MinMemGb = 2; Params = ""; Vendor = @("CPU");                  ExtendInterval = 2; Fee = 1.0} #RandomX/XMR
     [PSCustomObject]@{MainAlgorithm = "randomzecnero"; Algorithm = "zecnero"; MinMemGb = 2; Params = ""; Vendor = @("CPU"); ExtendInterval = 2; Fee = 1.0} #RandomZMR/ZMR
     [PSCustomObject]@{MainAlgorithm = "tenrai";               MinMemGb = 4; Params = ""; Vendor = @("INTEL","NVIDIA");         ExtendInterval = 2; Fee = 1.0} #TenQ/TRAI
