@@ -13,15 +13,15 @@ if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return}
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "107{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.120"
+$Version = "1.10.0"
 $Cuda = "13.0"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.120-suprminer/suprminer-1.9.120-linux-x86_64.tar.gz"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.10.0-suprminer/suprminer-1.10.0-linux-x86_64.tar.gz"
 } else {
     $Path = ".\Bin\NVIDIA-Suprminer\suprminer-neptune.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.120-suprminer/suprminer-neptune-1.9.120-windows-x86_64.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.10.0-suprminer/suprminer-neptune-1.10.0-windows-x86_64.zip"
 }
 
 # the miner runs on Turing and newer (sm_75+); IncludeArch adds older architectures to single algorithms,
@@ -69,7 +69,7 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
     Commands = $Commands
-    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu $($_.Params)" }
+    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu --no-discover $($_.Params)" }
     PreKey = {
         $IncludeArch  = $_.IncludeArch
         $ExcludeArch  = $_.ExcludeArch
