@@ -13,10 +13,10 @@ if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $InfoOnly) {return} # 
 $ManualUri = "https://github.com/ocminer/suprminer/releases"
 $Port = "422{0:d2}"
 $DevFee = 0.0
-$Version = "1.9.120"
+$Version = "1.10.0"
 
 $Path = ".\Bin\AMD-Suprminer\suprminer-neptune"
-$Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.9.120-suprminer/suprminer-1.9.120-linux-amd-x86_64.tar.gz"
+$Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.10.0-suprminer/suprminer-1.10.0-linux-amd-x86_64.tar.gz"
 
 # OpenCL build without CUDA: -d takes the OpenCL device index
 # Quantus: SuprNova only, the miner rejects the job format of other pools ("unsupported Quantus job algorithm")
@@ -43,5 +43,5 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
     Commands = $Commands
-    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu $($_.Params)" }
+    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu --no-discover $($_.Params)" }
 }
