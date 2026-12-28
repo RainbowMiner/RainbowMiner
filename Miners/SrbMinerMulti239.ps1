@@ -8,13 +8,12 @@ param(
 
 if (-not $IsWindows -and -not $IsLinux) {return}
 if ($IsLinux -and ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUInfo.Features.ARM)) {return} # No ARM binaries available
-if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return} # No AMD, NVIDIA present in system
+if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $InfoOnly) {return} # No AMD present in system
 
 $ManualUri = "https://bitcointalk.org/index.php?topic=5190081.0"
 $Port = "353{0:d2}"
 $DevFee = 0.85
 $Version = "2.3.9"
-$Cuda = "11.7"
 
 if ($IsLinux) {
     $Path = ".\Bin\ANY-SRBMinerMulti239\SRBMiner-MULTI"
@@ -25,14 +24,14 @@ if ($IsLinux) {
 }
 
 $Commands = [PSCustomObject[]]@(
-    [PSCustomObject]@{MainAlgorithm = "dynex"            ;              Params = ""; Fee = 2.00;               Vendor = @("AMD","NVIDIA")} #DynexSolve/DNX
+    [PSCustomObject]@{MainAlgorithm = "dynex"            ;              Params = ""; Fee = 2.00;               Vendor = @("AMD")} #DynexSolve/DNX, NVIDIA: OneZeroMiner187 is faster
 )
 
 # $Name = Get-Item $MyInvocation.MyCommand.Path | Select-Object -ExpandProperty BaseName
 
 if ($InfoOnly) {
     [PSCustomObject]@{
-        Type = @("AMD","NVIDIA")
+        Type = @("AMD")
         Name      = $Name
         Path      = $Path
         Port      = $Miner_Port
@@ -47,13 +46,11 @@ if ($InfoOnly) {
 $ValidCompute_AMD    = @("RDNA3","RDNA2","RDNA1","GCN51","GCN50","GCN4")
 $ValidCompute_NVIDIA = @("Pascal","Turing","Ampere","Ada","Hopper")
 
-if ($Global:DeviceCache.DevicesByTypes.NVIDIA) {$Cuda = Confirm-Cuda -ActualVersion $Session.Config.CUDAVersion -RequiredVersion $Cuda -Warning $Name}
-
-foreach ($Miner_Vendor in @("AMD","NVIDIA")) {
+foreach ($Miner_Vendor in @("AMD")) {
 
     $WatchdogParams = if ($Miner_Vendor -ne "CPU" -and $Session.Config.RebootOnGPUFailure -and $Session.Config.EnableRestartComputer -and $false) {" --reboot-script-gpu-watchdog '$(Join-Path $Session.MainPath "$(if ($IsLinux) {"reboot.sh"} else {"Reboot.bat"})")'"}
 
-    $Global:DeviceCache.DevicesByTypes.$Miner_Vendor | Where-Object {$_.Vendor -ne "NVIDIA" -or $Cuda} | Select-Object Vendor, Model -Unique | ForEach-Object {
+    $Global:DeviceCache.DevicesByTypes.$Miner_Vendor | Select-Object Vendor, Model -Unique | ForEach-Object {
         $Miner_Model = $_.Model
         $Device = @($Global:DeviceCache.DevicesByTypes.$Miner_Vendor | Where-Object {$_.Model -eq $Miner_Model -and (($Miner_Vendor -in @("CPU","INTEL")) -or ($Miner_Vendor -eq "AMD" -and $_.OpenCL.DeviceCapability -in $ValidCompute_AMD) -or ($Miner_Vendor -eq "NVIDIA" -and $_.OpenCL.Architecture -in $ValidCompute_NVIDIA))})
 
