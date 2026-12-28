@@ -157,6 +157,7 @@
 378	Xmrig5
 379	HtnNvidia
 380 HtnAmd
+381	OneZeroMiner187
 
 400	Sgminer
 401	SgminerBitcore
