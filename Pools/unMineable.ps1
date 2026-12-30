@@ -48,7 +48,7 @@ $Pools_Data = @(
     #[PSCustomObject]@{algo = "ghostrider"; coin = "RTM"; port = @(3333,4444); ethproxy = $null;           rpc = "ghostrider"; divisor = 1;   mh = 1e9; region = @("us","ca","eu","asia")} #ghostrider is gone from unMineable (hosts refuse connections, INACTIVE_ALGORITHM)
     #[PSCustomObject]@{algo = "kawpow";     coin = "RVN"; port = @(3333,4444); ethproxy = "stratum";       rpc = "kp";         divisor = 1e6; mh = 1e6; region = @("us","ca","eu","asia")} #kawpow is INACTIVE_ALGORITHM at the unMineable simulator api 2026-08
     [PSCustomObject]@{algo = "kheavyhash"; coin = "KAS"; port = @(3333,4444); ethproxy = $null;           rpc = "kheavyhash"; divisor = 1;   mh = 1e15; region = @("us","eu","asia")}
-    [PSCustomObject]@{algo = "nexapow";    coin = "NEXA"; port = @(3333,4444); ethproxy = $null;          rpc = "nexapow";    divisor = 1;   mh = 1e12; region = @("us","eu","asia")}
+    #[PSCustomObject]@{algo = "nexapow";    coin = "NEXA"; port = @(3333,4444); ethproxy = $null;          rpc = "nexapow";    divisor = 1;   mh = 1e12; region = @("us","eu","asia")} #nexapow is INACTIVE_ALGORITHM at the unMineable simulator api and the hosts have no DNS record anymore 2026-12
     [PSCustomObject]@{algo = "octopus";    coin = "CFX"; port = @(3333,4444); ethproxy = $null;           rpc = "octopus";    divisor = 1;   mh = 1e12; region = @("us","eu","asia")}
     [PSCustomObject]@{algo = "pearlhash";  coin = "PRL"; port = @(3333,4444); ethproxy = $null;           rpc = "pearlpow";   divisor = 1;   mh = 1e18; region = @("us","eu","asia"); rewardalgo = "pearlpow"}
     [PSCustomObject]@{algo = "quantus";    coin = "QUAN"; port = @(3333,4444); ethproxy = $null;          rpc = "quantus";    divisor = 1;   mh = 1e12; region = @("us","eu","asia")}
