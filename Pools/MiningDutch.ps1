@@ -38,8 +38,11 @@ if (-not $Pool_Request -or ($Pool_Request.PSObject.Properties.Name | Measure-Obj
 
 [hashtable]$Pool_RegionsTable = @{}
 
-$Pool_Regions = @("americas","asia","brazil","canada","europe","india","singapore","hongkong","moscow","kazakhstan")
+$Pool_Regions = @("americas","asia","australia","brazil","canada","europe","india","singapore","hongkong")
 $Pool_Regions | Foreach-Object {$Pool_RegionsTable.$_ = Get-Region $_}
+
+# pool algorithm -> RainbowMiner algorithm, where the plain name is ambiguous
+$Pool_Xlat = @{"poseidon2" = "Quantus"}
 
 $Pool_Fee = 2
 
@@ -50,7 +53,7 @@ $Pool_NoPort = [System.Collections.Generic.List[string]]::new()
 $Pool_Request.PSObject.Properties.Value | ForEach-Object {
 
     $Pool_Algorithm = $_.name
-    $Pool_Algorithm_Norm = Get-Algorithm $_.name
+    $Pool_Algorithm_Norm = Get-Algorithm $(if ($Pool_Xlat.ContainsKey($Pool_Algorithm)) {$Pool_Xlat[$Pool_Algorithm]} else {$Pool_Algorithm})
     $Pool_Coin = ''
     $Pool_Fee = [double]$_.fees
     $Pool_Symbol = ''
