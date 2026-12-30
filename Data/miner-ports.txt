@@ -158,6 +158,7 @@
 379	HtnNvidia
 380 HtnAmd
 381	OneZeroMiner187
+382	SrbMinerMulti400
 
 400	Sgminer
 401	SgminerBitcore
