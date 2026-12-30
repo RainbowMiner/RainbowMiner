@@ -14,7 +14,7 @@ $ManualUri = "https://github.com/andru-kun/wildrig-ng"
 $Port = "421{0:d2}"
 $DevFee = 0.00
 $Cuda = "11.0"
-$Version = "1.0.16"
+$Version = "1.0.17"
 
 if ($IsLinux) {
     $Path = ".\Bin\GPU-WildrigNg\wildrig-ng"
@@ -22,11 +22,11 @@ if ($IsLinux) {
         $Version = "1.0.8" # last upstream aarch64 build
         $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.8-wildrigng/wildrig-ng-linux-aarch64-1.0.8.tar.gz"
     } else {
-        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.16-wildrigng/wildrig-ng-linux-1.0.16.tar.gz"
+        $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.17-wildrigng/wildrig-ng-linux-1.0.17.tar.gz"
     }
 } else {
     $Path = ".\Bin\GPU-WildrigNg\wildrig-ng.exe"
-    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.16-wildrigng/wildrig-ng-windows-1.0.16.zip"
+    $Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v1.0.17-wildrigng/wildrig-ng-windows-1.0.17.zip"
 }
 
 # successor of wildrig-multi: NVIDIA Pascal+, AMD GCN4+ (GCN2/3 for kawpow and progpowz only),
