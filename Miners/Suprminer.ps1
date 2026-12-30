@@ -31,6 +31,9 @@ if ($IsLinux) {
 # MinMemGb is checked against usable VRAM (a 12 GB card counts as ~10.4 GB on Windows), XNT needs a 12 GB+ card
 # PearlHash: Blackwell only, the fast FP8 kernel needs it. Older cards fall back to a path that is several times slower
 #            than other PearlHash miners and keeps most of a CPU core busy per card, enough to stall a small CPU
+# PlainUrl: the miner takes the pool as host:port only, any url scheme is refused, so SSL pools are skipped
+# XelisHashV3: the miner help says "XelisHash v2", but it mines v3 (job algorithm "xel/v3"). unMineable sends "xel/3" jobs.
+#              LinuxOnly, because the Windows build has not been run on real hardware yet
 $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "bc3hash";      Params = "-a sha3t";     ExtendInterval = 2; LinuxOnly = $true} #BC3Hash/BC3
     [PSCustomObject]@{MainAlgorithm = "blake3decred"; Params = "-a decred";    ExtendInterval = 2} #Blake3Decred/DCR
@@ -51,6 +54,7 @@ $Commands = [PSCustomObject[]]@(
     [PSCustomObject]@{MainAlgorithm = "smw";          Params = "-a svy";       ExtendInterval = 2; ExcludeArch = @("Turing")} #SMW/SVY, Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "tip5npt";      Params = "-a npt";       ExtendInterval = 2; ExcludeArch = @("Turing")} #Tip5Npt/NPT, Ampere and newer
     [PSCustomObject]@{MainAlgorithm = "tip5xnt";      Params = "-a xnt";       ExtendInterval = 2; ExcludeArch = @("Turing"); MinMemGb = 10} #Tip5Xnt/XNT, Ampere and newer, 12 GB+ cards
+    [PSCustomObject]@{MainAlgorithm = "xelishashv3";  Params = "-a xelis";     ExtendInterval = 3; MinMemGb = 2; LinuxOnly = $true; PlainUrl = $true; ExcludePoolName = "unMineable"} #XelisHashV3/XEL
 )
 
 # the CUDA 13 builds need NVIDIA driver 580 or newer
@@ -69,11 +73,12 @@ Invoke-MinerFamily -Name $Name -Pools $Pools -InfoOnly $InfoOnly -Setup @{
     Path = $Path; ManualUri = $ManualUri; Port = $Port; DevFee = $DevFee; Version = $Version
     Uri = $Uri
     Commands = $Commands
-    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl"} else {"stratum+tcp"})://$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu --no-discover $($_.Params)" }
+    MakeArgs = { "-b `$mport -d $($DeviceIDsAll) -o $(if (-not $_.PlainUrl) {if ($Pools.$Algorithm_Norm.SSL) {"stratum+ssl://"} else {"stratum+tcp://"}})$($Pools.$Algorithm_Norm.Host):$($Pool_Port) -u $($Pools.$Algorithm_Norm.User)$(if ($Pools.$Algorithm_Norm.Pass) {" -p $($Pools.$Algorithm_Norm.Pass)"}) --no-cpu --no-discover $($_.Params)" }
     PreKey = {
         $IncludeArch  = $_.IncludeArch
         $ExcludeArch  = $_.ExcludeArch
         $CmdMinMemGb  = $_.MinMemGb
-        $Miner_Device = $Miner_Device_All | Where-Object {($_.OpenCL.Architecture -notin @("Pascal","Volta") -or ($IncludeArch -and $_.OpenCL.Architecture -in $IncludeArch)) -and (-not $ExcludeArch -or $_.OpenCL.Architecture -notin $ExcludeArch) -and (-not $CmdMinMemGb -or (Test-VRAM $_ $CmdMinMemGb))}
+        $Cmd_Device   = $Miner_Device_All | Where-Object {($_.OpenCL.Architecture -notin @("Pascal","Volta") -or ($IncludeArch -and $_.OpenCL.Architecture -in $IncludeArch)) -and (-not $ExcludeArch -or $_.OpenCL.Architecture -notin $ExcludeArch) -and (-not $CmdMinMemGb -or (Test-VRAM $_ $CmdMinMemGb))}
     }
+    PerKey = { $Miner_Device = if ($_.PlainUrl -and $Pools.$Algorithm_Norm.SSL) {$null} else {$Cmd_Device} }
 }
