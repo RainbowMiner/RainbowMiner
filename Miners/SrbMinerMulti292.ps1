@@ -11,7 +11,7 @@ if ($IsLinux -and ($Global:GlobalCPUInfo.Vendor -eq "ARM" -or $Global:GlobalCPUI
 if (-not $Global:DeviceCache.DevicesByTypes.AMD -and -not $Global:DeviceCache.DevicesByTypes.CPU -and -not $Global:DeviceCache.DevicesByTypes.INTEL -and -not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return} # No AMD, NVIDIA nor CPU present in system
 
 $ManualUri = "https://bitcointalk.org/index.php?topic=5190081.0"
-$Port = "349{0:d2}"
+$Port = "383{0:d2}"
 $DevFee = 0.85
 $Version = "2.9.2"
 $Cuda = "11.7"
