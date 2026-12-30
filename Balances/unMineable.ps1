@@ -26,13 +26,20 @@ if (-not $Pool_CoinsRequest.success) {
 
 $Pool_Legacy_Coins = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 
-$Pool_CoinsRequest.data | Where-Object {$PoolConfig.Wallets."$($_.symbol)" -and (-not $Config.ExcludeCoinsymbolBalances.Count -or $Config.ExcludeCoinsymbolBalances -notcontains "$($_.symbol)")} | Foreach-Object {
-    $Pool_Currency = $_.symbol
+# pool symbol -> RainbowMiner symbol: QTC is Quantus at unMineable, but Qubitcoin in RainbowMiner
+$Pool_Xlat = @{"QTC" = "QUAN"}
+if ($PoolConfig.Wallets."A" -and -not $PoolConfig.Wallets."EOS") {$Pool_Xlat["EOS"] = "A"}
+
+$Pool_CoinsRequest.data | Foreach-Object {
+    $Pool_ApiSymbol = $_.symbol
+    $Pool_Currency  = if ($Pool_Xlat.ContainsKey($Pool_ApiSymbol)) {$Pool_Xlat[$Pool_ApiSymbol]} else {$Pool_ApiSymbol}
+
+    if (-not $PoolConfig.Wallets.$Pool_Currency -or ($Config.ExcludeCoinsymbolBalances.Count -and $Config.ExcludeCoinsymbolBalances -contains $Pool_Currency)) {return}
 
     $Request = [PSCustomObject]@{}
 
     try {
-        $Request = Invoke-WebRequestAsync "https://api.unminable.com/v4/address/$($PoolConfig.Wallets.$Pool_Currency)?coin=$($Pool_Currency)" -cycletime ($Config.BalanceUpdateMinutes*60)
+        $Request = Invoke-WebRequestAsync "https://api.unminable.com/v4/address/$($PoolConfig.Wallets.$Pool_Currency)?coin=$($Pool_ApiSymbol)" -cycletime ($Config.BalanceUpdateMinutes*60)
         $Request = ConvertFrom-Json "$($Request -replace ',"hashrate".+$','}}')" -ErrorAction Stop
 
         if (-not $Request.success) {
@@ -52,7 +59,7 @@ $Pool_CoinsRequest.data | Where-Object {$PoolConfig.Wallets."$($_.symbol)" -and 
                 Payouts     = @()
                 LastUpdated = (Get-Date).ToUniversalTime()
             }
-            $Pool_Legacy_Coins.Add($Pool_Currency) > $null
+            $Pool_Legacy_Coins.Add($Pool_ApiSymbol) > $null
         }
     }
     catch {
@@ -65,11 +72,11 @@ if ($PoolConfig.User -and $PoolConfig.API_Key -and $PoolConfig.API_Secret) {
         $Pool_CoinsRequest = Invoke-UnMineableRequest "/v1/assets" $PoolConfig.API_Key $PoolConfig.API_Secret -params @{is_active="true";sort="coin";dir="asc"} -cache ($Config.BalanceUpdateMinutes*60)
         if ($Pool_CoinsRequest.success) {
             $Pool_CoinsRequest.data.list | Where-Object {$_.amount -gt 0 -and ($_.type -eq "coin" -or -not $Pool_Legacy_Coins.Contains($_.coin))} | Foreach-Object {
-                $Pool_Currency = $_.coin
+                $Pool_Currency = if ($Pool_Xlat.ContainsKey($_.coin)) {$Pool_Xlat[$_.coin]} else {$_.coin}
                 $Paid    = 0
                 if ($_.type -eq "coin") {
                     try {
-                        $Pool_CoinStatRequest = Invoke-UnMineableRequest "/v1/assets/$($Pool_Currency)/stats" $PoolConfig.API_Key $PoolConfig.API_Secret -cache ($Config.BalanceUpdateMinutes*60)
+                        $Pool_CoinStatRequest = Invoke-UnMineableRequest "/v1/assets/$($_.coin)/stats" $PoolConfig.API_Key $PoolConfig.API_Secret -cache ($Config.BalanceUpdateMinutes*60)
                         if ($Pool_CoinStatRequest.success) {
                             $Paid = $Pool_CoinStatRequest.data.paid
                         }

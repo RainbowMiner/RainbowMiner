@@ -65,7 +65,11 @@ $Pools_Data = @(
 
 $Pool_Referral = "U-TEMDPF" #"4tki-sy7e"
 
-$Pool_Currencies = $Pool_CoinsRequest.data | Where-Object {($Wallets."$($_.symbol)" -or ($_.symbol -eq "EOS" -and $Wallets."A" -and -not $Wallets."EOS")) -or $InfoOnly}
+# pool symbol -> RainbowMiner symbol: QTC is Quantus at unMineable, but Qubitcoin in RainbowMiner
+$Pool_Xlat = @{"QTC" = "QUAN"}
+if ($Wallets."A" -and -not $Wallets."EOS") {$Pool_Xlat["EOS"] = "A"}
+
+$Pool_Currencies = $Pool_CoinsRequest.data | Where-Object {$Wallets."$(if ($Pool_Xlat.ContainsKey($_.symbol)) {$Pool_Xlat[$_.symbol]} else {$_.symbol})" -or $InfoOnly}
 
 $Pools_Data | ForEach-Object {
     $Pool_RewardAlgo = if ($_.rewardalgo) {$_.rewardalgo} else {$_.algo}
@@ -88,14 +92,15 @@ $Pools_Data | ForEach-Object {
 
     foreach($Pool_CurrencyData in $Pool_Currencies) {
 
-        $Pool_Currency = $Pool_CurrencyData.symbol
-        $Pool_Price    = 0
+        $Pool_ApiSymbol = $Pool_CurrencyData.symbol
+        $Pool_Currency  = if ($Pool_Xlat.ContainsKey($Pool_ApiSymbol)) {$Pool_Xlat[$Pool_ApiSymbol]} else {$Pool_ApiSymbol}
+        $Pool_Price     = 0
 
         $ok = $true
         if (-not $InfoOnly) {
             $Pool_ProfitRequest = [PSCustomObject]@{}
             try {
-                $Pool_ProfitRequest = Invoke-RestMethodAsync "https://api.unminable.com/v3/calculate/reward" -tag $Name -cycletime 240 -body @{algo=$Pool_RewardAlgo;coin=$Pool_Currency;mh=[decimal]$_.mh}
+                $Pool_ProfitRequest = Invoke-RestMethodAsync "https://api.unminable.com/v3/calculate/reward" -tag $Name -cycletime 240 -body @{algo=$Pool_RewardAlgo;coin=$Pool_ApiSymbol;mh=[decimal]$_.mh}
             } catch {
                 Write-Log -Level Warn "Pool profit API ($Name) has failed for coin $($Pool_Currency). "
             }
@@ -110,7 +115,7 @@ $Pools_Data | ForEach-Object {
         }
 
         if ($ok -or $InfoOnly) {
-            $Pool_Wallet   = "$($Pool_Currency):$($Wallets.$Pool_Currency).{workername:$Worker}#$($Pool_Referral)"
+            $Pool_Wallet   = "$($Pool_ApiSymbol):$($Wallets.$Pool_Currency).{workername:$Worker}#$($Pool_Referral)"
 
             $Pool_SSL = $false
             foreach($Pool_Port in $_.port) {
