@@ -949,20 +949,29 @@ param(
     if ($Rigs_Ids = $id | Where-Object {-not $Global:MRRInfoCache.ContainsKey("$_") -or $Global:MRRInfoCache."$_".port -eq "error" -or $Global:MRRInfoCache."$_".updated -lt (Get-Date).AddSeconds(-$cachetime).ToUniversalTime()} | Sort-Object) {
         $Updated = 0
         $PortErrors = @()
+        $PortKept   = 0
         @(Invoke-MiningRigRentalRequest "/rig/$($Rigs_Ids -join ";")/port" $key $secret -Timeout 120 | Select-Object) | Foreach-Object {
             $RigPort = $_.port
             if (-not $RigPort -or "$RigPort" -eq "error") {
                 # the API answers port "error" at times, also for a rig that is rented and connected. Dropping the rig
                 # would end a running rental: keep the last known port, else the shared port 3333 of the failover entries
                 $RigCached = $Global:MRRInfoCache["$($_.rigid)"]
-                $RigPort   = if ($RigCached -and $RigCached.port -and "$($RigCached.port)" -ne "error") {$RigCached.port} else {3333}
-                $PortErrors += "#$($_.rigid) (using $RigPort)"
+                if ($RigCached -and $RigCached.port -and "$($RigCached.port)" -ne "error") {
+                    $RigPort = $RigCached.port
+                    $PortKept++
+                } else {
+                    $RigPort = 3333
+                    $PortErrors += "#$($_.rigid)"
+                }
             }
             $Global:MRRInfoCache["$($_.rigid)"] = [PSCustomObject]@{rigid=$_.rigid;port=$RigPort;server=$_.server;updated=(Get-Date).ToUniversalTime()}
             $Updated++
         }
+        if ($PortKept) {
+            Write-Log -Level Info "MiningRigRentals: the API returned no port for $PortKept rig$(if ($PortKept -ne 1) {"s"}), keeping the last known port"
+        }
         if ($PortErrors.Count) {
-            Write-Log -Level Warn "MiningRigRentals: the API returned no port for rig $($PortErrors -join ", ")"
+            Write-Log -Level Warn "MiningRigRentals: the API returned no port for $($PortErrors.Count) rig$(if ($PortErrors.Count -ne 1) {"s"}), using port 3333: $(($PortErrors | Select-Object -First 5) -join ", ")$(if ($PortErrors.Count -gt 5) {", .."})"
         }
         if ($Updated) {Set-ContentJson -PathToFile ".\Data\mrrinfo.json" -Data $Global:MRRInfoCache.Values -Compress > $null}
     }
