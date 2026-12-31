@@ -1539,7 +1539,11 @@ if (-not $InfoOnly -and (-not $API.DownloadList -or -not $API.DownloadList.Count
                                                             $RigHeldBack++
                                                         } elseif ($RigNeedsUpdate) {
                                                             $CreateRig["id"] = $RigPools_Id
-                                                            if ($_.region -ne $RigServer.region) {$CreateRig["server"] = $RigServer.name}
+                                                            if ($_.region -ne $RigServer.region) {
+                                                                $CreateRig["server"] = $RigServer.name
+                                                                # ports are per server: forget the cached port, so that it is looked up again
+                                                                if ($Global:MRRInfoCache -and $Global:MRRInfoCache.ContainsKey("$RigPools_Id")) {$Global:MRRInfoCache.Remove("$RigPools_Id")}
+                                                            }
                                                             $RigUpdated = $false
                                                             if ($MRRConfig.$RigName.EnableUpdateDescription -and $_.description -ne $CreateRig.description) {
                                                                 #if ($RigCreated -lt $MaxAPICalls) {
