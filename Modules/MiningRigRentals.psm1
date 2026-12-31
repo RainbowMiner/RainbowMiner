@@ -949,9 +949,9 @@ param(
     }
 
     # the port lookup is expensive on the MRR side: ask once per cachetime, plus once when a rig starts a new rental.
-    # A rig that got no port is asked again after an hour
+    # A rig that got no port is asked again after 10 minutes
     $Now        = (Get-Date).ToUniversalTime()
-    $ErrorTime  = [Math]::Min($cachetime,3600)
+    $ErrorTime  = [Math]::Min($cachetime,600)
     if ($Rigs_Ids = $id | Where-Object {-not $Global:MRRInfoCache.ContainsKey("$_") -or $Global:MRRInfoCache."$_".port -eq "error" -or $Global:MRRInfoCache."$_".updated -lt $Now.AddSeconds(-$cachetime) -or ($Global:MRRInfoCache."$_".error -and $Global:MRRInfoCache."$_".updated -lt $Now.AddSeconds(-$ErrorTime)) -or ($rental.ContainsKey("$_") -and "$($Global:MRRInfoCache."$_".rental)" -ne "$($rental["$_"])")} | Sort-Object) {
         $Updated = 0
         $PortErrors = @()
