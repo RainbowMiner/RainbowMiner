@@ -930,7 +930,9 @@ param(
     [Parameter(Mandatory = $True)]
     [String]$secret,
     [Parameter(Mandatory = $True)]
-    [int]$cachetime = 86400
+    [int]$cachetime = 86400,
+    [Parameter(Mandatory = $False)]
+    [hashtable]$rental = @{}
 )
     if (-not $id) {return}
 
@@ -946,16 +948,22 @@ param(
         }
     }
 
-    if ($Rigs_Ids = $id | Where-Object {-not $Global:MRRInfoCache.ContainsKey("$_") -or $Global:MRRInfoCache."$_".port -eq "error" -or $Global:MRRInfoCache."$_".updated -lt (Get-Date).AddSeconds(-$cachetime).ToUniversalTime()} | Sort-Object) {
+    # the port lookup is expensive on the MRR side: ask once per cachetime, plus once when a rig starts a new rental.
+    # A rig that got no port is asked again after an hour
+    $Now        = (Get-Date).ToUniversalTime()
+    $ErrorTime  = [Math]::Min($cachetime,3600)
+    if ($Rigs_Ids = $id | Where-Object {-not $Global:MRRInfoCache.ContainsKey("$_") -or $Global:MRRInfoCache."$_".port -eq "error" -or $Global:MRRInfoCache."$_".updated -lt $Now.AddSeconds(-$cachetime) -or ($Global:MRRInfoCache."$_".error -and $Global:MRRInfoCache."$_".updated -lt $Now.AddSeconds(-$ErrorTime)) -or ($rental.ContainsKey("$_") -and "$($Global:MRRInfoCache."$_".rental)" -ne "$($rental["$_"])")} | Sort-Object) {
         $Updated = 0
         $PortErrors = @()
         $PortKept   = 0
         @(Invoke-MiningRigRentalRequest "/rig/$($Rigs_Ids -join ";")/port" $key $secret -Timeout 120 | Select-Object) | Foreach-Object {
-            $RigPort = $_.port
-            if (-not $RigPort -or "$RigPort" -eq "error") {
+            $RigPort   = $_.port
+            $RigCached = $Global:MRRInfoCache["$($_.rigid)"]
+            $RigRental = if ($rental.ContainsKey("$($_.rigid)")) {"$($rental["$($_.rigid)"])"} elseif ($RigCached) {"$($RigCached.rental)"} else {""}
+            $RigError  = -not $RigPort -or "$RigPort" -eq "error"
+            if ($RigError) {
                 # the API answers port "error" at times, also for a rig that is rented and connected. Dropping the rig
                 # would end a running rental: keep the last known port, else the shared port 3333 of the failover entries
-                $RigCached = $Global:MRRInfoCache["$($_.rigid)"]
                 if ($RigCached -and $RigCached.port -and "$($RigCached.port)" -ne "error") {
                     $RigPort = $RigCached.port
                     $PortKept++
@@ -964,7 +972,7 @@ param(
                     $PortErrors += "#$($_.rigid)"
                 }
             }
-            $Global:MRRInfoCache["$($_.rigid)"] = [PSCustomObject]@{rigid=$_.rigid;port=$RigPort;server=$_.server;updated=(Get-Date).ToUniversalTime()}
+            $Global:MRRInfoCache["$($_.rigid)"] = [PSCustomObject]@{rigid=$_.rigid;port=$RigPort;server=$_.server;rental=$RigRental;error=$RigError;updated=(Get-Date).ToUniversalTime()}
             $Updated++
         }
         if ($PortKept) {
