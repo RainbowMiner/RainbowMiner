@@ -485,7 +485,11 @@ param(
             }
         }
 
-        if (-not $Remote) {
+        # the API answers HTTP 429 above its request limits (per IP, per key and per account, each per minute):
+        # hold all direct calls for a minute then, the callers go on with their cached data
+        $RateLimited = -not $Remote -and $Session -ne $null -and $Session.MRRRateLimitUntil -and ($Session.MRRRateLimitUntil -gt (Get-Date).ToUniversalTime())
+
+        if (-not $Remote -and -not $RateLimited) {
             $str = "$key$nonce$endpoint"
             $headers = [hashtable]@{
 	            'x-api-sign' = Get-HMACSignature $str $secret "HMACSHA1"
@@ -507,7 +511,10 @@ param(
                 $ErrorMessage = "$($_.Exception.Message)"
             }
 
-            if ($ErrorMessage -ne '') {
+            if ($ErrorMessage -match "^\s*429\b|Too Many Requests") {
+                if ($Session -ne $null) {$Session.MRRRateLimitUntil = (Get-Date).ToUniversalTime().AddSeconds(60)}
+                Write-Log -Level Warn "MiningRigRentals: API request limit reached (HTTP 429) at $($method) $($endpoint -replace "\d[\d;]+","..") - no API calls for the next 60 seconds"
+            } elseif ($ErrorMessage -ne '') {
                 Write-Log -Level Info "MiningRigRental call: $($ErrorMessage)"
             }
         }
