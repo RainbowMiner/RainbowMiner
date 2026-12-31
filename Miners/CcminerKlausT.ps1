@@ -13,17 +13,17 @@ if (-not $Global:DeviceCache.DevicesByTypes.NVIDIA -and -not $InfoOnly) {return}
 $ManualUri = "https://github.com/KlausT/ccminer/releases"
 $Port = "140{0:d2}"
 $DevFee = 0.0
-$Version = "8.26x4"
+$Version = "8.26x5"
 
 if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-KlausT\ccminer"
     $UriCuda = @(
         [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x4-cuda128-linux.7z"
+            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x5-cuda128-linux.7z"
             Cuda = "12.8"
         },
         [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x4-cuda118-linux.7z"
+            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x5-cuda118-linux.7z"
             Cuda = "11.8"
         },
         [PSCustomObject]@{
@@ -43,11 +43,11 @@ if ($IsLinux) {
     $Path = ".\Bin\NVIDIA-KlausT\ccminer.exe"
     $UriCuda = @(
         [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x4-cuda128-x64.7z"
+            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x5-cuda128-x64.7z"
             Cuda = "12.8"
         },
         [PSCustomObject]@{
-            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x4-cuda118-x64.7z"
+            Uri = "https://github.com/RainbowMiner/miner-binaries/releases/download/v8.26-klaust/ccminerklaust-826x5-cuda118-x64.7z"
             Cuda = "11.8"
         },
         [PSCustomObject]@{
