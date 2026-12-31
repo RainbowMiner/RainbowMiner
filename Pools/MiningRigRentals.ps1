@@ -249,7 +249,6 @@ if ($AllRigs_Request) {
                 $Disable_Rigs | Foreach-Object {Set-MiningRigRentalStatus $_ -Stop}
             }
             $Session.MRRRentalTimestamp[$Worker1] = (Get-Date).ToUniversalTime()
-            $RigInfo_CacheTime = 2 * $Session.Config.Interval
         } else {
             $Valid_Rigs = [System.Collections.ArrayList]::new()
 
@@ -303,7 +302,10 @@ if ($AllRigs_Request) {
 
         if (-not ($Rigs_Ids = $Rigs_Request | Where-Object {$_.available_status -eq "available"} | Select-Object -ExpandProperty id | Sort-Object)) {continue}
 
-        $RigInfo_Request = Get-MiningRigInfo -id $Rigs_Ids -key $API_Key -secret $API_Secret -cachetime $RigInfo_CacheTime
+        $RigInfo_Rentals = @{}
+        $Rigs_Request | Where-Object {($_.status.status -eq "rented" -or $_.status.rented) -and $_.rental_id} | Foreach-Object {$RigInfo_Rentals["$($_.id)"] = "$($_.rental_id)"}
+
+        $RigInfo_Request = Get-MiningRigInfo -id $Rigs_Ids -key $API_Key -secret $API_Secret -cachetime $RigInfo_CacheTime -rental $RigInfo_Rentals
         if (-not $RigInfo_Request) {
             Write-Log -Level Warn "Pool API ($Name) rig $Worker1 info request has failed. This is mostly a temporary problem with the $Name API and RainbowMiner will retry automatically. If the warning persists, clear the cache to force fresh data: press [E] in the console, click Clear cach[e] on the web console or call API endpoint /clearcache. "
             return
